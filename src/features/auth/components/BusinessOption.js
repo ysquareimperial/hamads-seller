@@ -13,7 +13,6 @@ export function BusinessOption({ config, selected, onPress }) {
       <View style={styles.text}>
         <Text style={styles.title}>{config.name}</Text>
         <Text style={styles.body}>{config.tagline}</Text>
-        <Text style={styles.hint}>{config.signupHint}</Text>
       </View>
       <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={22} color={selected ? colors.primary : colors.disabled}/>
     </Pressable>);

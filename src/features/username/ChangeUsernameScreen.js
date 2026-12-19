@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 
+import { FormScroll } from '@/components/ui/FormScroll';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
@@ -65,7 +66,7 @@ function ChangeUsernameForm({ seller }) {
 
     return (<SafeScreen edges={['top', 'bottom']}>
       <ScreenHeader title="Store username"/>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={styles.scroll}>
         {left > 0 ? (<NoticeBanner tone="info" message={`You can change your username ${left} more time${left === 1 ? '' : 's'}. Old links stop working when you do.`}/>) : (<NoticeBanner message="You've used all your username changes."/>)}
         <Card>
           <View style={styles.current}>
@@ -76,6 +77,6 @@ function ChangeUsernameForm({ seller }) {
         </Card>
         <ErrorMessage message={error}/>
         <Button title="Save username" onPress={save} loading={saving} disabled={!canSave}/>
-      </ScrollView>
+      </FormScroll>
     </SafeScreen>);
 }

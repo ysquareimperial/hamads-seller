@@ -10,6 +10,7 @@ import { LoadingView } from '@/components/ui/LoadingView';
 import { NoticeBanner } from '@/components/ui/NoticeBanner';
 import { SafeScreen } from '@/components/ui/SafeScreen';
 import { SectionHeader } from '@/components/ui/SectionHeader';
+import { PaymentsCard } from '@/features/payments/components/PaymentsCard';
 import { SellerOrderCard } from '@/features/orders/components/SellerOrderCard';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useAuthStore } from '@/store/authStore';
@@ -61,12 +62,14 @@ export function DashboardScreen() {
         {seller && !seller.is_approved ? (seller.rejection_reason ? (<NoticeBanner title="Store not approved" message={`${seller.rejection_reason}\nUpdate your details in Profile, or contact Hamads support.`}/>) : (<NoticeBanner title="Store under review" message="Hamads is reviewing your store. You can add products now — they go live once your store and each product are approved."/>)) : null}
 
         {loading && !data ? (<LoadingView />) : error && !data ? (<ErrorState message={error} onRetry={() => reload()}/>) : data ? (<>
+            <PaymentsCard />
+
             <View style={styles.grid}>
-              <StatTile icon="time-outline" tone={data.orders.toFulfil ? 'warning' : 'primary'} label="To fulfil" value={data.orders.toFulfil} onPress={() => router.navigate('/store/orders')}/>
-              <StatTile icon="walk-outline" tone={data.handover?.toDropOff ? 'warning' : 'primary'} label="To drop off" value={data.handover?.toDropOff} onPress={() => router.push('/store/pickups')}/>
-              <StatTile icon="bicycle-outline" label="Rider pickups" value={data.handover?.riderComing} onPress={() => router.push('/store/pickups')}/>
-              <StatTile icon="pricetags-outline" label="Products" value={countText(data.products)} onPress={() => router.navigate('/store/products')}/>
-              <StatTile icon="hourglass-outline" tone={data.inReview?.value ? 'warning' : 'primary'} label="In review" value={countText(data.inReview)} onPress={() => router.navigate('/store/products')}/>
+              <StatTile icon="time-outline" tone={data.orders.toFulfil ? 'warning' : 'primary'} label="To fulfil" value={data.orders.toFulfil} onPress={() => router.navigate({ pathname: '/store/orders', params: { status: 'awaiting_fulfillment' } })}/>
+              <StatTile icon="walk-outline" tone={data.handover?.toDropOff ? 'warning' : 'primary'} label="To drop off" value={data.handover?.toDropOff} onPress={() => router.push({ pathname: '/store/pickups', params: { status: 'dropoff_expected' } })}/>
+              <StatTile icon="checkmark-done-outline" tone={data.handover?.toReady ? 'warning' : 'primary'} label="Mark ready" value={data.handover?.toReady} onPress={() => router.push({ pathname: '/store/pickups', params: { status: 'awaiting_ready' } })}/>
+              <StatTile icon="pricetags-outline" label="Products" value={countText(data.products)} onPress={() => router.navigate({ pathname: '/store/products', params: { filter: undefined } })}/>
+              <StatTile icon="hourglass-outline" tone={data.inReview?.value ? 'warning' : 'primary'} label="Awaiting approval" value={countText(data.inReview)} onPress={() => router.navigate({ pathname: '/store/products', params: { filter: 'review' } })}/>
               <StatTile icon="alert-circle-outline" tone={data.lowStock ? 'danger' : 'primary'} label="Low stock (≤3)" value={data.lowStock} onPress={() => router.navigate('/store/products')}/>
             </View>
 
@@ -80,7 +83,7 @@ export function DashboardScreen() {
             </View>
 
             <View style={styles.section}>
-              <SectionHeader title="Recent orders" actionLabel={data.recent.length ? 'See all' : undefined} onAction={() => router.navigate('/store/orders')}/>
+              <SectionHeader title="Recent orders" actionLabel={data.recent.length ? 'See all' : undefined} onAction={() => router.navigate({ pathname: '/store/orders', params: { status: undefined } })}/>
               {data.recent.length ? (data.recent.map((order) => (<SellerOrderCard key={order.id} order={order} onPress={() => router.push(`/store/orders/${order.id}`)}/>))) : (<EmptyState icon="receipt-outline" title="No orders yet" message="New orders from customers will show up here."/>)}
             </View>
           </>) : null}

@@ -21,6 +21,5 @@ export function UsernameField({ value, onChange, check, error, editable = true, 
     return (<View style={styles.wrapper}>
       <TextField label={label} prefix="@" placeholder="aminafabrics" autoCapitalize="none" autoCorrect={false} value={value} onChangeText={(t) => onChange(cleanUsername(t))} error={error} editable={editable}/>
       {!error && line ? line : null}
-      {!error ? <Text style={styles.hint}>Your public link. Customers use it to find your store.</Text> : null}
     </View>);
 }

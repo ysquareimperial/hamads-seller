@@ -2,17 +2,18 @@
   "expo": {
     "name": "Hamads Seller",
     "slug": "hamads-seller",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "hamadsseller",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "shop.hamads.seller"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#4F46E5",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -25,7 +26,8 @@
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION"
       ],
-      "package": "com.ysquareimperial.hamadsseller"
+      "package": "shop.hamads.seller",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "static",
@@ -36,9 +38,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#4F46E5",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#FFFFFF",
+          "image": "./assets/images/splash-logo.png",
+          "imageWidth": 200,
+          "dark": {
+            "backgroundColor": "#0E1020",
+            "image": "./assets/images/splash-logo.png"
+          }
         }
       ],
       "expo-secure-store",
@@ -59,7 +65,7 @@
         "expo-notifications",
         {
           "icon": "./assets/images/android-icon-monochrome.png",
-          "color": "#4F46E5",
+          "color": "#6C63FF",
           "defaultChannel": "orders"
         }
       ]
@@ -74,14 +80,16 @@
         }
       },
       "eas": {
-        "projectId": "331f1034-f6ff-4ba3-ab87-970dc816338a"
-      }
+        "projectId": "83e8c1a6-cbaa-465c-9225-34bdc6af3d76"
+      },
+      "androidMapsEnabled": false
     },
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/331f1034-f6ff-4ba3-ab87-970dc816338a"
-    }
+      "url": "https://u.expo.dev/83e8c1a6-cbaa-465c-9225-34bdc6af3d76"
+    },
+    "owner": "hamads"
   }
 }

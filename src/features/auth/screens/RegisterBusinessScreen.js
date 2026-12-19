@@ -4,9 +4,9 @@ import { Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { TextField } from '@/components/ui/TextField';
 import { BUSINESS } from '@/features/business/businessConfig';
+import { ShopLocationField } from '@/features/location/ShopLocationField';
 import { UsernameField } from '@/features/username/UsernameField';
 
 import { AuthHeader } from '../components/AuthHeader';
@@ -15,11 +15,6 @@ import { StepIndicator } from '../components/StepIndicator';
 import { useBusinessDetailsForm } from '../hooks/useBusinessDetailsForm';
 import { useRegistrationStore } from '../registrationStore';
 import { authStyles as styles } from './auth.styles';
-
-const ACCOUNT_TYPES = [
-    { value: 'individual', label: 'Individual' },
-    { value: 'company', label: 'Company' },
-];
 
 /** Step 4: pick Online Store or Food Shop and fill its details. Creates the account. */
 export function RegisterBusinessScreen() {
@@ -50,20 +45,22 @@ function BusinessForm() {
 
         {kind ? (<>
             <Text style={styles.sectionLabel}>{isFood ? 'FOOD SHOP' : 'STORE'}</Text>
-            <SegmentedControl label="Account type" options={ACCOUNT_TYPES} value={values.accountType} onChange={setField('accountType')}/>
             {isFood ? (<>
                 <TextField label="Shop name" placeholder="e.g. Mama Amina's Kitchen" autoCapitalize="words" value={values.shopName} onChangeText={setField('shopName')} error={errors.shopName} editable={editable}/>
-                <TextField label="Pickup address" placeholder="Shop 4, Zoo Road, Kano" autoCapitalize="sentences" value={values.pickupAddress} onChangeText={setField('pickupAddress')} error={errors.pickupAddress} hint="Where riders and customers collect orders. You can pin it on a map later." editable={editable}/>
+                <ShopLocationField value={{ latitude: values.latitude, longitude: values.longitude }} onChange={form.setPin} error={errors.pin} disabled={!editable}/>
+                <TextField label="Pickup address" placeholder="Shop 4, Zoo Road, Kano" autoCapitalize="sentences" value={values.pickupAddress} onChangeText={setField('pickupAddress')} error={errors.pickupAddress} editable={editable}/>
                 <View style={styles.row}>
                   <View style={styles.rowItem}>
                     <TextField label="LGA" placeholder="Nassarawa" autoCapitalize="words" value={values.lga} onChangeText={setField('lga')} error={errors.lga} editable={editable}/>
                   </View>
                   <View style={styles.rowItem}>
-                    <TextField label="Usual prep (min)" placeholder="20" keyboardType="number-pad" maxLength={3} value={values.prepMinutes} onChangeText={setField('prepMinutes')} error={errors.prepMinutes} editable={editable}/>
+                    {/* Hamads only serves Kano for now: fixed, sent as state. */}
+                    <TextField label="State" value="Kano" editable={false}/>
                   </View>
                 </View>
+                <TextField label="Usual prep time (minutes)" placeholder="20" keyboardType="number-pad" maxLength={3} value={values.prepMinutes} onChangeText={setField('prepMinutes')} error={errors.prepMinutes} editable={editable}/>
               </>) : (<>
-                <TextField label={values.accountType === 'company' ? 'Company / brand name' : 'Store / brand name'} placeholder="e.g. Amina Fabrics" autoCapitalize="words" value={values.brandName} onChangeText={setField('brandName')} error={errors.brandName} editable={editable}/>
+                <TextField label="Store / brand name" placeholder="e.g. Amina Fabrics" autoCapitalize="words" value={values.brandName} onChangeText={setField('brandName')} error={errors.brandName} editable={editable}/>
                 <TextField label="Business address" placeholder="Shop 12, Kantin Kwari Market, Kano" autoCapitalize="sentences" value={values.location} onChangeText={setField('location')} error={errors.location} editable={editable}/>
               </>)}
             <UsernameField value={values.username} onChange={setField('username')} check={form.usernameCheck} error={errors.username} editable={editable}/>

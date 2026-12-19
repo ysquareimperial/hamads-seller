@@ -19,8 +19,14 @@ export const handoverService = {
         return data;
     },
     /** { items: JobOut[], total } */
-    async pickups({ status, limit, offset }) {
-        const { data } = await apiClient.get(M.pickups, { params: cleanParams({ status, limit, offset }) });
+    /** stage: awaiting_ready, awaiting_rider, rider_assigned, collected, dropoff_expected, at_warehouse, shipped, delivered, cancelled */
+    async pickups({ stage, limit, offset }) {
+        const { data } = await apiClient.get(M.pickups, { params: cleanParams({ status: stage, limit, offset }) });
+        return data;
+    },
+    /** Packed and ready: only now can the warehouse send a rider. Returns the updated job. */
+    async markReady(jobId) {
+        const { data } = await apiClient.post(M.ready(jobId));
         return data;
     },
     /** Switch one order's handover. Allowed until a rider is assigned. */

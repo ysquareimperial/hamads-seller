@@ -16,6 +16,7 @@ import { handoverService } from '@/features/handover/handoverService';
 import { canSwitch } from '@/features/handover/handoverStatus';
 import { useSwitchHandover } from '@/features/handover/useSwitchHandover';
 import { useAsyncData } from '@/hooks/useAsyncData';
+import { useLiveOrder } from '@/store/liveOrdersStore';
 import { useRefreshStore } from '@/store/refreshStore';
 import { colors } from '@/theme';
 import { formatNaira, formatPhone, shortId } from '@/utils/format';
@@ -25,8 +26,10 @@ import { CancelSheet } from '../components/CancelSheet';
 import { OrderTimeline } from '../components/OrderTimeline';
 import { ShipSheet } from '../components/ShipSheet';
 import { sellerOrderService } from '../services/sellerOrderService';
-import { canCancel, ORDER_STATUS_TEXT } from '../utils/orderStatus';
+import { canCancel, orderBadge } from '../utils/orderStatus';
 import { styles } from './OrderDetailScreen.styles';
+
+const RIDER_ON_WAY = ['rider_assigned', 'collected', 'at_warehouse', 'shipped', 'delivered'];
 
 const addressLines = (s) => [
     `${s.house_number} ${s.street}`.trim(),
@@ -38,7 +41,8 @@ const addressLines = (s) => [
 export function OrderDetailScreen() {
     const { id } = useLocalSearchParams();
     const bumpOrders = useRefreshStore((s) => s.bumpOrders);
-    const { data: order, loading, error, reload, setData } = useAsyncData(() => sellerOrderService.get(id), [id]);
+    const { data: fetchedOrder, loading, error, reload, setData } = useAsyncData(() => sellerOrderService.get(id), [id]);
+    const order = useLiveOrder(fetchedOrder);
     const [refreshing, setRefreshing] = useState(false);
     const [sheet, setSheet] = useState(null); // 'ship' | 'cancel'
     const [action, setAction] = useState(null); // in-flight action name
@@ -46,7 +50,7 @@ export function OrderDetailScreen() {
     // Hamads delivers this order: the seller hands it to the warehouse instead of shipping it.
     const byHamads = order?.fulfilled_by === 'hamads';
     const { data: job, setData: setJob, reload: reloadJob } = useAsyncData(() => (byHamads ? handoverService.forOrder(id) : Promise.resolve(null)), [id, byHamads]);
-    const { switchTo, switchingId } = useSwitchHandover(setJob);
+    const { switchTo, switchingId, markReady, readyingId } = useSwitchHandover(setJob);
 
     const run = async (name, fn) => {
         setAction(name);
@@ -102,18 +106,19 @@ export function OrderDetailScreen() {
 
     const shipping = order.shipping;
     // Hamads orders: no process/ship (the server answers 409); cancel only until a rider is assigned.
-    const cancellable = canCancel(order.status) && (!byHamads || !job || canSwitch(job));
+    // Only before a rider is on the way (cancelling refunds the customer).
+    const cancellable = canCancel(order.status) && !RIDER_ON_WAY.includes(order.stage) && (!byHamads || !job || canSwitch(job));
     const showActions = byHamads ? cancellable : order.status === 'awaiting_fulfillment' || order.status === 'processing';
 
     return (<SafeScreen edges={['top', 'bottom']}>
       {header}
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} colors={[colors.primary]}/>}>
         <View style={styles.statusRow}>
-          <StatusBadge status={order.status} text={ORDER_STATUS_TEXT[order.status]}/>
+          <StatusBadge status={order.status} text={orderBadge(order).text} tone={orderBadge(order).tone}/>
           <Text style={styles.total}>{formatNaira(order.subtotal)}</Text>
         </View>
 
-        {byHamads ? (job ? (<HandoverCard job={job} onSwitch={switchTo} switching={switchingId === job.id}/>) : (<NoticeBanner tone="info" message="Hamads delivers this order to the customer. Handover details show here once it's ready."/>)) : null}
+        {byHamads ? (job ? (<HandoverCard job={job} onSwitch={switchTo} switching={switchingId === job.id} onReady={markReady} readying={readyingId === job.id}/>) : (<NoticeBanner tone="info" message="Hamads delivers this order to the customer. Handover details show here once it's ready."/>)) : null}
 
         {!byHamads && order.status === 'shipped' ? (<NoticeBanner tone="info" message="Waiting for the customer to confirm delivery."/>) : null}
 

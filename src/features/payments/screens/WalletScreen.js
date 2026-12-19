@@ -94,12 +94,12 @@ export function WalletScreen() {
               <Text style={styles.subValue}>{formatMinor(wallet.locked_minor)}</Text>
             </View>
           </View>
-          <Text style={styles.balanceHint}>Money from each order is held for a short time, then paid to your bank automatically.</Text>
+          <Text style={styles.balanceHint}>Money from your orders is paid into your bank account automatically.</Text>
         </View>
 
         <View style={styles.actions}>
           <View style={styles.action}>
-            <Button title="Withdraw" icon="arrow-up-circle-outline" compact onPress={() => {
+            <Button title="Withdraw" icon="arrow-down-circle-outline" compact onPress={() => {
             setWithdrawError(null);
             setSheetOpen(true);
         }} disabled={!main || !(wallet.available_minor > 0)}/>

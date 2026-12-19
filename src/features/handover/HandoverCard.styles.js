@@ -23,4 +23,5 @@ export const styles = StyleSheet.create(() => ({
     instruction: { ...typography.subtitle, color: colors.text },
     call: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     callText: { ...typography.bodyStrong, fontSize: 14, color: colors.primary },
+    pressed: { opacity: 0.85 },
 }));

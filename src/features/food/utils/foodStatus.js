@@ -30,7 +30,7 @@ export const FULFILMENT = {
     pickup: { label: 'Pickup', icon: 'walk' },
 };
 
-export const itemsSummary = (items = []) => items.map((i) => `${i.quantity}× ${i.name}`).join(', ');
+export const itemsSummary = (items = []) => items.map((i) => `${i.quantity}× ${i.name}${i.options?.length ? ` (${i.options.join(', ')})` : ''}`).join(', ');
 
 export function timeAgo(iso) {
     const ms = Date.now() - new Date(iso).getTime();

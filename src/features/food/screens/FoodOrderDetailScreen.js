@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingView } from '@/components/ui/LoadingView';
 import { NoticeBanner } from '@/components/ui/NoticeBanner';
+import { PulseIcon } from '@/components/ui/PulseIcon';
 import { SafeScreen } from '@/components/ui/SafeScreen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -34,8 +35,6 @@ const call = (phone) => Linking.openURL(`tel:${phone}`);
 function stageNotice(order) {
     const pickup = order.fulfilment === 'pickup';
     switch (order.status) {
-        case 'paid':
-            return { tone: 'warning', text: 'New paid order. Accept it to start preparing, or reject it.' };
         case 'scheduled':
             return { tone: 'info', text: `${plannedLabel(order) ?? 'Planned order'}. It's already accepted: Hamads starts it shortly before its window and tells you, then you mark it ready. You can still reject it.` };
         case 'preparing':
@@ -158,7 +157,7 @@ export function FoodOrderDetailScreen() {
         {groupDelivery ? (<NoticeBanner tone="info" title="Multi-shop order" message="The customer ordered from other shops too. Accept or reject only your part. One rider collects from every shop."/>) : null}
 
         {order.note ? (<View style={styles.note}>
-            <Ionicons name="chatbubble-ellipses-outline" size={18} color={colors.warning}/>
+            <PulseIcon name="chatbubble-ellipses" size={20} color={colors.warning}/>
             <View style={styles.noteText}>
               <Text style={styles.noteLabel}>Customer note</Text>
               <Text style={styles.noteBody}>{order.note}</Text>
@@ -171,6 +170,7 @@ export function FoodOrderDetailScreen() {
               <Text style={styles.qty}>{`${item.quantity}×`}</Text>
               <View style={styles.itemText}>
                 <Text style={styles.itemName}>{item.name}</Text>
+                {item.options?.length ? <Text style={styles.itemOptions}>{item.options.join(' · ')}</Text> : null}
                 <Text style={styles.itemMeta}>{formatNaira(item.unit_price)}</Text>
               </View>
               <Text style={styles.itemTotal}>{formatNaira(item.line_total)}</Text>
@@ -184,10 +184,6 @@ export function FoodOrderDetailScreen() {
         <Card>
           <Text style={styles.cardTitle}>Customer</Text>
           <Text style={styles.person}>{order.customer_name}</Text>
-          <Pressable accessibilityRole="button" onPress={() => call(order.customer_phone)} style={styles.call}>
-            <Ionicons name="call-outline" size={18} color={colors.primary}/>
-            <Text style={styles.callText}>{formatPhone(order.customer_phone)}</Text>
-          </Pressable>
         </Card>
 
         {order.rider ? (<Card>

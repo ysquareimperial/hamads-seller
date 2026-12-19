@@ -15,6 +15,11 @@ export const productService = {
         const { data } = await apiClient.get(endpoints.catalog.myProduct(id));
         return data;
     },
+    /** GET /catalog/option-presets: the Size and Color lists (colours with hex codes). Shape parsed by utils/optionPresets. */
+    async optionPresets() {
+        const { data } = await apiClient.get(endpoints.catalog.optionPresets);
+        return data;
+    },
     /** Turns a plain product into one with options, e.g. ["Size", "Color"]. */
     async setOptions(id, option_names) {
         const { data } = await apiClient.put(endpoints.catalog.options(id), { option_names });

@@ -19,7 +19,7 @@ export function OptionSheet({ visible, title, options, selected, onSelect, onClo
         onClose();
     };
 
-    return (<BottomSheet visible={visible} title={title} onClose={close}>
+    return (<BottomSheet visible={visible} title={title} onClose={close} scroll={false}>
       {searchable ? (<View style={styles.search}>
           <Ionicons name="search" size={18} color={colors.textMuted}/>
           <TextInput value={query} onChangeText={setQuery} placeholder="Search" placeholderTextColor={colors.disabled} autoCorrect={false} style={styles.searchInput}/>

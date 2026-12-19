@@ -1,5 +1,5 @@
 import { StyleSheet } from '@/theme/themedStyleSheet';
-import { colors, radius, shadows, spacing, typography } from '@/theme';
+import { colors, spacing, typography } from '@/theme';
 
 export const styles = StyleSheet.create(() => ({
     header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
@@ -21,31 +21,4 @@ export const styles = StyleSheet.create(() => ({
     intro: { gap: spacing.xs },
     title: { ...typography.title, color: colors.text },
     subtitle: { ...typography.subtitle, color: colors.textMuted },
-    linkBar: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.md,
-        paddingVertical: spacing.sm,
-        paddingLeft: spacing.lg,
-        paddingRight: spacing.sm,
-        borderRadius: radius.lg,
-        backgroundColor: colors.primarySoft,
-    },
-    linkTextWrap: { flex: 1 },
-    linkText: { ...typography.bodyStrong, color: colors.primary },
-    linkHint: { ...typography.caption, color: colors.textMuted },
-    money: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.md,
-        padding: spacing.lg,
-        backgroundColor: colors.surface,
-        borderRadius: radius.xl,
-        ...shadows.card,
-    },
-    moneyIcon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
-    moneyText: { flex: 1, gap: 1 },
-    moneyLabel: { ...typography.label, color: colors.textMuted },
-    moneyValue: { ...typography.section, color: colors.text },
-    moneyHint: { ...typography.caption, color: colors.warning },
 }));

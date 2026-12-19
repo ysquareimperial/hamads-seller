@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
 
 import { ChipRow } from '@/components/ui/ChipRow';
@@ -9,6 +8,7 @@ import { LoadingView } from '@/components/ui/LoadingView';
 import { SafeScreen } from '@/components/ui/SafeScreen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { FOOD_ORDERS_POLL_MS } from '@/config';
+import { useFilterParam } from '@/hooks/useFilterParam';
 import { usePagedList } from '@/hooks/usePagedList';
 import { usePolling } from '@/hooks/usePolling';
 import { useRefreshStore } from '@/store/refreshStore';
@@ -21,7 +21,7 @@ import { FOOD_ORDER_FILTERS } from '../utils/foodStatus';
 import { styles } from './FoodOrdersScreen.styles';
 
 export function FoodOrdersScreen() {
-    const [status, setStatus] = useState(null);
+    const [status, setStatus] = useFilterParam('status', FOOD_ORDER_FILTERS.map((f) => f.value).filter(Boolean));
     const version = useRefreshStore((s) => s.foodOrders);
     const list = usePagedList(async (page) => {
         const result = await foodVendorService.listOrders({ status, ...page });

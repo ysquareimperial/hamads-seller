@@ -34,6 +34,14 @@ export const authService = {
         const { data } = await apiClient.put(endpoints.auth.username, { username });
         return data;
     },
+    /** Change phone/email: step 1 sends a code to the NEW value (needs the current password). */
+    requestPhoneChange: (phone_number, password) => post(endpoints.auth.changePhoneRequest, { phone_number, password }),
+    /** Step 2 -> SellerMe with the new phone. */
+    verifyPhoneChange: (phone_number, code) => post(endpoints.auth.changePhoneVerify, { phone_number, code }),
+    requestEmailChange: (email, password) => post(endpoints.auth.changeEmailRequest, { email, password }),
+    verifyEmailChange: (email, code) => post(endpoints.auth.changeEmailVerify, { email, code }),
+    /** Returns fresh { access_token, refresh_token }: other sessions are signed out. */
+    changePassword: (current_password, new_password) => post(endpoints.auth.changePassword, { current_password, new_password }),
     async onboarding() {
         const { data } = await apiClient.get(endpoints.onboarding);
         return data;

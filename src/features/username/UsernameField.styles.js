@@ -7,5 +7,4 @@ export const styles = StyleSheet.create(() => ({
     ok: { ...typography.caption, color: colors.success, fontWeight: '600' },
     bad: { ...typography.caption, color: colors.danger, flex: 1 },
     muted: { ...typography.caption, color: colors.textMuted },
-    hint: { ...typography.caption, color: colors.textMuted },
 }));

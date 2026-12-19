@@ -3,9 +3,12 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { uploadSingleImage } from '@/api/s3Upload';
+import { IMAGE_PRESETS } from '@/utils/compressImage';
+import { FOOTER_OFFSET, FormFooter } from '@/components/ui/FormFooter';
+import { FormScroll } from '@/components/ui/FormScroll';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
@@ -17,6 +20,7 @@ import { TextField } from '@/components/ui/TextField';
 import { authService } from '@/features/auth/services/authService';
 import { shareStore, storeLinkLabel } from '@/features/username/username';
 import { validateRequired } from '@/features/auth/utils/validation';
+import { MapPickerModal } from '@/features/location/MapPickerModal';
 import { useAuthStore } from '@/store/authStore';
 import { colors } from '@/theme';
 import { formatPhone, statusLabel } from '@/utils/format';
@@ -30,7 +34,7 @@ export function EditProfileScreen() {
     const seller = useAuthStore((s) => s.seller);
     if (!seller) {
         return (<SafeScreen edges={['top', 'bottom']}>
-        <ScreenHeader title="Profile"/>
+        <ScreenHeader title="Edit profile"/>
         <LoadingView />
       </SafeScreen>);
     }
@@ -38,8 +42,8 @@ export function EditProfileScreen() {
 }
 
 function EditProfileForm({ seller }) {
+    const [mapOpen, setMapOpen] = useState(false);
     const setSeller = useAuthStore((s) => s.setSeller);
-    const logout = useAuthStore((s) => s.logout);
     const [values, setValues] = useState({
         firstName: seller.first_name,
         lastName: seller.last_name,
@@ -50,7 +54,6 @@ function EditProfileForm({ seller }) {
     const [errors, setErrors] = useState({});
     const [submitError, setSubmitError] = useState(null);
     const [saving, setSaving] = useState(false);
-    const [loggingOut, setLoggingOut] = useState(false);
 
     const setField = (key) => (v) => {
         setValues((s) => ({ ...s, [key]: v }));
@@ -79,7 +82,7 @@ function EditProfileForm({ seller }) {
             if (values.lastName.trim() !== seller.last_name) p.last_name = values.lastName.trim();
             if (values.brandName.trim() !== seller.brand_name) p.brand_name = values.brandName.trim();
             if (values.address.trim() !== seller.business_address) p.business_address = values.address.trim();
-            if (photo) p.profile_image_key = await uploadSingleImage(photo, authService.avatarUploadUrl);
+            if (photo) p.profile_image_key = await uploadSingleImage(photo, authService.avatarUploadUrl, IMAGE_PRESETS.avatar);
             if (Object.keys(p).length) setSeller(await authService.updateMe(p));
             router.back();
         }
@@ -91,31 +94,12 @@ function EditProfileForm({ seller }) {
         }
     };
 
-    const confirmLogout = () => {
-        Alert.alert('Log out?', 'This logs you out of both your Online Store and Food Shop.', [
-            { text: 'Cancel', style: 'cancel' },
-            {
-                text: 'Log out',
-                style: 'destructive',
-                onPress: async () => {
-                    setLoggingOut(true);
-                    try {
-                        await logout();
-                    }
-                    finally {
-                        setLoggingOut(false);
-                    }
-                },
-            },
-        ]);
-    };
-
     const avatarUri = photo?.uri ?? seller.profile_image_url;
 
     return (<SafeScreen edges={['top', 'bottom']}>
-      <ScreenHeader title="Profile"/>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScreenHeader title="Edit profile"/>
+      <View style={styles.flex}>
+        <FormScroll bottomOffset={FOOTER_OFFSET} contentContainerStyle={styles.scroll}>
           <View style={styles.avatarWrap}>
             <Pressable accessibilityRole="button" accessibilityLabel="Change profile photo" onPress={pickPhoto} disabled={saving} style={styles.avatar}>
               {avatarUri ? (<Image source={{ uri: avatarUri }} style={styles.avatarImage} contentFit="cover"/>) : (<Text style={styles.avatarText}>{initialsOf(seller)}</Text>)}
@@ -129,7 +113,6 @@ function EditProfileForm({ seller }) {
           {seller.username ? (<Card>
               <Text style={styles.cardTitle}>Store link</Text>
               <View style={styles.readRow}>
-                <Ionicons name="link-outline" size={18} color={colors.primary}/>
                 <Text style={styles.linkValue} numberOfLines={1} selectable>{storeLinkLabel(seller.username)}</Text>
               </View>
               <View style={styles.linkActions}>
@@ -164,33 +147,38 @@ function EditProfileForm({ seller }) {
             <Text style={styles.cardTitle}>Business</Text>
             <TextField label="Brand name" autoCapitalize="words" maxLength={150} value={values.brandName} onChangeText={setField('brandName')} error={errors.brandName} editable={!saving}/>
             <TextField label="Business address" autoCapitalize="sentences" maxLength={500} value={values.address} onChangeText={setField('address')} error={errors.address} editable={!saving}/>
+            <Pressable accessibilityRole="button" onPress={() => setMapOpen(true)} disabled={saving} style={styles.mapLink}>
+              <Ionicons name="map-outline" size={18} color={colors.primary}/>
+              <Text style={styles.mapLinkText}>Pick address on the map</Text>
+            </Pressable>
+            {mapOpen ? (<MapPickerModal visible value={null} onClose={() => setMapOpen(false)} onConfirm={({ address }) => {
+                setMapOpen(false);
+                if (address) setField('address')(address);
+            }}/>) : null}
             <Text style={styles.hint}>{`Account type: ${statusLabel(seller.account_type)}. Your Food Shop name and pickup address are set in Food Shop settings.`}</Text>
           </Card>
 
           <Card>
             <Text style={styles.cardTitle}>Login details</Text>
-            <View style={styles.readRow}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Change phone number" onPress={() => router.push('/profile/phone')} style={styles.readRow}>
               <Ionicons name="call-outline" size={18} color={colors.textMuted}/>
               <Text style={styles.readValue}>{formatPhone(seller.phone_number)}</Text>
-              <StatusBadge tone={seller.is_phone_verified ? 'success' : 'warning'} text={seller.is_phone_verified ? 'Verified' : 'Not verified'}/>
-            </View>
-            <View style={styles.readRow}>
+              <Text style={styles.change}>Change</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Change email" onPress={() => router.push('/profile/email')} style={styles.readRow}>
               <Ionicons name="mail-outline" size={18} color={colors.textMuted}/>
               <Text style={styles.readValue} numberOfLines={1}>{seller.email}</Text>
-              <StatusBadge tone={seller.is_email_verified ? 'success' : 'warning'} text={seller.is_email_verified ? 'Verified' : 'Not verified'}/>
-            </View>
+              <Text style={styles.change}>Change</Text>
+            </Pressable>
+            <Text style={styles.hint}>We’ll send a code to the new number or email to confirm it.</Text>
           </Card>
 
           <ErrorMessage message={submitError}/>
 
-          <Pressable accessibilityRole="button" disabled={loggingOut} onPress={confirmLogout} style={styles.logout}>
-            {loggingOut ? <ActivityIndicator color={colors.danger}/> : <Ionicons name="log-out-outline" size={20} color={colors.danger}/>}
-            <Text style={styles.logoutText}>Log out</Text>
-          </Pressable>
-        </ScrollView>
-        <View style={styles.footer}>
+        </FormScroll>
+        <FormFooter style={styles.footer}>
           <Button title={photo && saving ? 'Uploading photo…' : 'Save changes'} onPress={save} loading={saving && !photo} disabled={saving}/>
-        </View>
-      </KeyboardAvoidingView>
+        </FormFooter>
+      </View>
     </SafeScreen>);
 }

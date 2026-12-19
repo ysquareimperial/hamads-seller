@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "36900261180",
+    "project_id": "hamads-52619",
+    "storage_bucket": "hamads-52619.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:36900261180:android:4d6d8db1e6f4f4e61ca239",
+        "android_client_info": {
+          "package_name": "shop.hamads.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAJ9CdRQ_XekLwdWNqwRh1hPDcPWhxCn0o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:36900261180:android:6b387d111e39fa351ca239",
+        "android_client_info": {
+          "package_name": "shop.hamads.seller"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAJ9CdRQ_XekLwdWNqwRh1hPDcPWhxCn0o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

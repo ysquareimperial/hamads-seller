@@ -34,6 +34,7 @@ export const styles = StyleSheet.create(() => ({
     hint: { ...typography.caption, color: colors.textMuted },
     readRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
     readValue: { flex: 1, ...typography.body, color: colors.text },
+    change: { ...typography.bodyStrong, fontSize: 14, color: colors.primary },
     linkValue: { flex: 1, ...typography.bodyStrong, color: colors.primary },
     linkActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     linkAction: {
@@ -46,15 +47,7 @@ export const styles = StyleSheet.create(() => ({
         backgroundColor: colors.primarySoft,
     },
     linkActionText: { ...typography.caption, fontWeight: '700', color: colors.primary },
-    logout: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: spacing.sm,
-        minHeight: 54,
-        borderRadius: radius.lg,
-        backgroundColor: colors.dangerSoft,
-    },
-    logoutText: { ...typography.button, color: colors.danger },
     footer: { padding: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.background },
+    mapLink: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
+    mapLinkText: { ...typography.bodyStrong, fontSize: 14, color: colors.primary },
 }));

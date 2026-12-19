@@ -1,3 +1,5 @@
+import { compressImage, IMAGE_PRESETS } from '@/utils/compressImage';
+
 const DEFAULT_TYPE = 'image/jpeg';
 
 /** Content-Type for a picked image ({ uri, mimeType? }). */
@@ -20,10 +22,11 @@ export async function putToPresignedUrl(uri, uploadUrl, contentType) {
 }
 
 /**
- * Single-image flow used by avatars and food items:
+ * Single-image flow used by avatars and food items (compressed first):
  * `requestUrl(contentType)` -> { upload_url, s3_key }, then PUT, then resolve the key.
  */
-export async function uploadSingleImage(image, requestUrl) {
+export async function uploadSingleImage(picked, requestUrl, preset = IMAGE_PRESETS.food) {
+    const image = await compressImage(picked, preset);
     const type = contentTypeOf(image);
     const { upload_url, s3_key } = await requestUrl(type);
     await putToPresignedUrl(image.uri, upload_url, type);

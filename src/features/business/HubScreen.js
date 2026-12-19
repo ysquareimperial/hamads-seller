@@ -1,16 +1,13 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { IconButton } from '@/components/ui/IconButton';
 import { NoticeBanner } from '@/components/ui/NoticeBanner';
 import { SafeScreen } from '@/components/ui/SafeScreen';
 import { authService } from '@/features/auth/services/authService';
 import { BellButton } from '@/features/notifications/BellButton';
-import { paymentsService } from '@/features/payments/services/paymentsService';
-import { shareStore, storeLinkLabel } from '@/features/username/username';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { foodVendorService } from '@/features/food/services/foodVendorService';
 import { sellerOrderService } from '@/features/orders/services/sellerOrderService';
@@ -18,7 +15,6 @@ import { useAuthStore } from '@/store/authStore';
 import { useBusinessStore } from '@/store/businessStore';
 import { useNotificationStore } from '@/store/notificationStore';
 import { colors } from '@/theme';
-import { formatMinor } from '@/utils/format';
 
 import { BUSINESS } from './businessConfig';
 import { BusinessCard } from './BusinessCard';
@@ -35,16 +31,15 @@ export function HubScreen() {
     const refreshUnread = useNotificationStore((s) => s.refresh);
     const [refreshing, setRefreshing] = useState(false);
 
-    // Counts per business, setup checklist and wallet balance.
+    // Counts per business and the setup checklist.
     const { data: counts, reload: reloadCounts } = useAsyncData(async () => {
-        const [toFulfil, newFood, onboarding, wallet] = await Promise.allSettled([
+        const [toFulfil, newFood, onboarding] = await Promise.allSettled([
             storeEnabled ? sellerOrderService.count('awaiting_fulfillment') : Promise.resolve(null),
             vendor ? foodVendorService.listOrders({ status: 'paid', limit: 50, offset: 0 }).then((r) => r.items.length) : Promise.resolve(null),
             authService.onboarding(),
-            paymentsService.wallet(),
         ]);
         const val = (r) => (r.status === 'fulfilled' ? r.value : null);
-        return { toFulfil: val(toFulfil), newFood: val(newFood), onboarding: val(onboarding), wallet: val(wallet) };
+        return { toFulfil: val(toFulfil), newFood: val(newFood), onboarding: val(onboarding) };
     }, [storeEnabled, vendor?.id]);
 
     // Re-check every time the hub comes back into view (e.g. after finishing setup).
@@ -88,34 +83,14 @@ export function HubScreen() {
           <Text style={styles.subtitle}>One account, two ways to sell. Pick where you want to work.</Text>
         </View>
 
-        {seller?.username ? (<View style={styles.linkBar}>
-            <Ionicons name="link" size={18} color={colors.primary}/>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/store-preview')} style={styles.linkTextWrap}>
-              <Text style={styles.linkText} numberOfLines={1}>{storeLinkLabel(seller.username)}</Text>
-              <Text style={styles.linkHint}>Your public store · Tap to preview</Text>
-            </Pressable>
-            <IconButton icon="share-social-outline" accessibilityLabel="Share store link" onPress={() => shareStore(seller.username, seller.brand_name)}/>
-          </View>) : null}
-
         <OnboardingCard onboarding={counts?.onboarding} vendor={vendor} storeEnabled={storeEnabled}/>
 
         {status === 'error' && error ? <NoticeBanner message={`${error} Pull down to try again.`}/> : null}
 
-        <BusinessCard config={BUSINESS.store} active={storeEnabled} loading={loading} title={seller?.brand_name} badges={storeBadges} highlight={counts?.toFulfil ? `${plural(counts.toFulfil, 'order')} to fulfil` : null} onPress={() => router.push(storeEnabled ? '/store' : '/setup/store')}/>
+        <BusinessCard config={BUSINESS.store} active={storeEnabled} loading={loading} title={storeEnabled ? seller?.brand_name : null} badges={storeBadges} highlight={counts?.toFulfil ? `${plural(counts.toFulfil, 'order')} to fulfil` : null} onPress={() => router.push(storeEnabled ? '/store' : '/setup/store')}/>
 
-        <BusinessCard config={BUSINESS.food} active={!!vendor} loading={loading} title={vendor?.display_name} badges={foodBadges} highlight={counts?.newFood ? `${plural(counts.newFood, 'new order')}` : null} onPress={() => router.push(vendor ? '/food' : '/setup/food')}/>
+        <BusinessCard config={BUSINESS.food} active={!!vendor} loading={loading} title={vendor ? vendor.display_name : null} badges={foodBadges} highlight={counts?.newFood ? `${plural(counts.newFood, 'new order')}` : null} onPress={() => router.push(vendor ? '/food' : '/setup/food')}/>
 
-        <Pressable accessibilityRole="button" onPress={() => router.push('/payments')} style={styles.money}>
-          <View style={styles.moneyIcon}>
-            <Ionicons name="wallet-outline" size={22} color={colors.primary}/>
-          </View>
-          <View style={styles.moneyText}>
-            <Text style={styles.moneyLabel}>Payments</Text>
-            <Text style={styles.moneyValue}>{counts?.wallet ? `${formatMinor(counts.wallet.available_minor)} available` : 'Wallet, bank account & payouts'}</Text>
-            {counts?.wallet?.pending_minor ? (<Text style={styles.moneyHint}>{`${formatMinor(counts.wallet.pending_minor)} on hold`}</Text>) : null}
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.disabled}/>
-        </Pressable>
       </ScrollView>
     </SafeScreen>);
 }

@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
 
 import { ChipRow } from '@/components/ui/ChipRow';
@@ -8,6 +7,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingView } from '@/components/ui/LoadingView';
 import { SafeScreen } from '@/components/ui/SafeScreen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { useFilterParam } from '@/hooks/useFilterParam';
 import { usePagedList } from '@/hooks/usePagedList';
 import { useRefreshStore } from '@/store/refreshStore';
 import { colors } from '@/theme';
@@ -18,7 +18,7 @@ import { ORDER_FILTERS } from '../utils/orderStatus';
 import { styles } from './OrdersScreen.styles';
 
 export function OrdersScreen() {
-    const [status, setStatus] = useState(null);
+    const [status, setStatus] = useFilterParam('status', ORDER_FILTERS.map((f) => f.value).filter(Boolean));
     const version = useRefreshStore((s) => s.orders);
     const list = usePagedList((page) => sellerOrderService.list({ status, ...page }), [status, version]);
 

@@ -11,10 +11,10 @@ export function TextField({ label, error, hint, prefix, isPassword = false, onFo
     const [hidden, setHidden] = useState(true);
     const multiline = !!inputProps.multiline;
     return (<View style={styles.wrapper}>
-      <Text style={styles.label}>{label}</Text>
+      {label ? <Text style={styles.label}>{label}</Text> : null}
       <View style={[styles.field, multiline && styles.fieldMultiline, focused && styles.focused, !!error && styles.errored]}>
         {prefix ? <Text style={styles.prefix}>{prefix}</Text> : null}
-        <TextInput {...inputProps} accessibilityLabel={label} placeholderTextColor={colors.disabled} secureTextEntry={isPassword && hidden} autoCapitalize={inputProps.autoCapitalize ?? 'none'} textAlignVertical={multiline ? 'top' : 'center'} onFocus={(e) => {
+        <TextInput {...inputProps} accessibilityLabel={inputProps.accessibilityLabel ?? label} placeholderTextColor={colors.disabled} secureTextEntry={isPassword && hidden} autoCapitalize={inputProps.autoCapitalize ?? 'none'} textAlignVertical={multiline ? 'top' : 'center'} onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);
         }} onBlur={(e) => {

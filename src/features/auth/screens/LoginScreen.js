@@ -14,7 +14,7 @@ import { authStyles as styles } from './auth.styles';
 export function LoginScreen() {
     const form = useLoginForm();
     return (<ScreenContainer>
-      <AuthHeader title="Seller Centre" subtitle="One login for your Online Store and Food Shop."/>
+      <AuthHeader logo title="Seller Centre" subtitle="One login for your Online Store and Food Shop."/>
       <AuthTabs active="login"/>
 
       <View style={styles.form}>

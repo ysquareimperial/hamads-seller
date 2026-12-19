@@ -11,6 +11,7 @@ import { NoticeBanner } from '@/components/ui/NoticeBanner';
 import { SafeScreen } from '@/components/ui/SafeScreen';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { FOOD_ORDERS_POLL_MS } from '@/config';
+import { PaymentsCard } from '@/features/payments/components/PaymentsCard';
 import { BUSINESS } from '@/features/business/businessConfig';
 import { StatTile } from '@/features/dashboard/StatTile';
 import { BellButton } from '@/features/notifications/BellButton';
@@ -46,6 +47,9 @@ async function loadFoodDashboard() {
     };
 }
 
+/** Opens the Orders tab on a status tab (or All). */
+const openOrders = (status) => router.navigate({ pathname: '/food/orders', params: { status } });
+
 export function FoodDashboardScreen() {
     const vendor = useBusinessStore((s) => s.vendor);
     const loadBusiness = useBusinessStore((s) => s.load);
@@ -79,10 +83,12 @@ export function FoodDashboardScreen() {
         <OpenStatusToggle />
 
         {loading && !data ? (<LoadingView />) : error && !data ? (<ErrorState message={error} onRetry={() => reload()}/>) : data ? (<>
+            <PaymentsCard />
+
             <View style={styles.grid}>
-              <StatTile icon="notifications-outline" tone={data.newOrders ? 'warning' : 'primary'} label="New orders" value={data.newOrders} onPress={() => router.navigate('/food/orders')}/>
-              <StatTile icon="flame-outline" label="Preparing" value={data.preparing} onPress={() => router.navigate('/food/orders')}/>
-              <StatTile icon="checkmark-circle-outline" label="Ready" value={data.ready} onPress={() => router.navigate('/food/orders')}/>
+              <StatTile icon="notifications-outline" tone={data.newOrders ? 'warning' : 'primary'} label="New orders" value={data.newOrders} onPress={() => openOrders('paid')}/>
+              <StatTile icon="flame-outline" label="Preparing" value={data.preparing} onPress={() => openOrders('preparing')}/>
+              <StatTile icon="checkmark-circle-outline" label="Ready" value={data.ready} onPress={() => openOrders('ready')}/>
               <StatTile icon="calendar-outline" label="Planned" value={data.planned} onPress={() => router.navigate('/food/plan')}/>
               <StatTile icon="fast-food-outline" tone={data.items && !data.available ? 'danger' : 'primary'} label="Items available" value={`${data.available}/${data.items}`} onPress={() => router.navigate('/food/menu')}/>
             </View>
@@ -92,12 +98,12 @@ export function FoodDashboardScreen() {
                 <Button title="Add menu item" icon="add" compact onPress={() => router.push('/food/menu/new')}/>
               </View>
               <View style={styles.action}>
-                <Button title="All orders" variant="secondary" icon="bag-handle-outline" compact onPress={() => router.navigate('/food/orders')}/>
+                <Button title="All orders" variant="secondary" icon="bag-handle-outline" compact onPress={() => openOrders()}/>
               </View>
             </View>
 
             <View style={styles.section}>
-              <SectionHeader title="Needs attention" actionLabel={data.active.length ? 'See all' : undefined} onAction={() => router.navigate('/food/orders')}/>
+              <SectionHeader title="Needs attention" actionLabel={data.active.length ? 'See all' : undefined} onAction={() => openOrders()}/>
               {data.active.length ? (data.active.map((order) => (<FoodOrderCard key={order.id} order={order} onPress={() => router.push(`/food/orders/${order.id}`)}/>))) : data.items === 0 ? (<EmptyState icon="fast-food-outline" title="Add your first item" message="Customers can only order what's on your menu." actionLabel="Add menu item" onAction={() => router.push('/food/menu/new')}/>) : (<EmptyState icon="cafe-outline" title="No active orders" message={vendor.is_open ? 'New paid orders show up here automatically.' : 'Open your shop to start receiving orders.'}/>)}
             </View>
           </>) : null}

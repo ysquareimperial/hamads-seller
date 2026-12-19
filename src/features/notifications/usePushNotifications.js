@@ -55,6 +55,7 @@ export function usePushNotifications() {
             refreshFor(fromPush(notification).type);
         });
         const tapped = Notifications.addNotificationResponseReceivedListener(openFromPush);
+        // Fires on every token fetch too; registerForPush skips the server when nothing changed.
         const tokenChanged = Notifications.addPushTokenListener(() => void registerForPush());
         const appState = AppState.addEventListener('change', (state) => {
             if (state === 'active') void useNotificationStore.getState().refresh();

@@ -13,8 +13,10 @@ import { authService } from '../services/authService';
 import { tokenStorage } from '../services/tokenStorage';
 import { toIsoDate, validateRequired } from '../utils/validation';
 
+// Every new seller signs up as an individual; there is no picker for it.
+const ACCOUNT_TYPE = 'individual';
+
 const EMPTY = {
-    accountType: 'individual',
     // store
     brandName: '',
     location: '',
@@ -22,6 +24,8 @@ const EMPTY = {
     shopName: '',
     pickupAddress: '',
     lga: '',
+    latitude: null,
+    longitude: null,
     prepMinutes: '20',
     username: '',
 };
@@ -68,6 +72,12 @@ export function useBusinessDetailsForm() {
         if (errors[key] || (suggest && errors.username)) setErrors((e) => ({ ...e, [key]: null, ...(suggest ? { username: null } : {}) }));
     };
 
+    /** From the map: sets the pin and replaces address/LGA with the picked spot's (kept if the lookup found none). */
+    const setPin = ({ latitude, longitude, address, lga }) => {
+        setValues((v) => ({ ...v, latitude, longitude, pickupAddress: address || v.pickupAddress, lga: lga || v.lga }));
+        setErrors((e) => ({ ...e, pin: null, ...(address ? { pickupAddress: null } : {}), ...(lga ? { lga: null } : {}) }));
+    };
+
     const validate = () => {
         const prep = Number(values.prepMinutes);
         const next = {
@@ -77,6 +87,7 @@ export function useBusinessDetailsForm() {
                 shopName: validateRequired(values.shopName, 'Enter your shop name.'),
                 pickupAddress: validateRequired(values.pickupAddress, 'Enter your pickup address.', 5),
                 lga: validateRequired(values.lga, 'Enter your LGA.'),
+                pin: values.latitude == null || values.longitude == null ? 'Pin your shop on the map.' : null,
                 prepMinutes: !Number.isInteger(prep) || prep < FOOD_PREP_MIN || prep > FOOD_PREP_MAX ? `Enter ${FOOD_PREP_MIN}–${FOOD_PREP_MAX} minutes.` : null,
             } : kind ? {
                 brandName: validateRequired(values.brandName, 'Enter your store or brand name.'),
@@ -98,6 +109,9 @@ export function useBusinessDetailsForm() {
                 display_name: values.shopName.trim(),
                 pickup_address: values.pickupAddress.trim(),
                 lga: values.lga.trim(),
+                latitude: values.latitude,
+                longitude: values.longitude,
+                state: 'Kano',
                 default_prep_minutes: Number(values.prepMinutes),
             } : null;
 
@@ -110,7 +124,7 @@ export function useBusinessDetailsForm() {
                 phone_number: phone,
                 email,
                 password: personal.password,
-                account_type: values.accountType,
+                account_type: ACCOUNT_TYPE,
                 brand_name: isFood ? foodProfile.display_name : values.brandName.trim(),
                 location: isFood ? foodProfile.pickup_address : values.location.trim(),
                 username: values.username,
@@ -151,5 +165,5 @@ export function useBusinessDetailsForm() {
         }
     };
 
-    return { kind, setKind, isFood, values, setField, errors, submitError, isSubmitting, submit, usernameCheck };
+    return { kind, setKind, isFood, values, setField, setPin, errors, submitError, isSubmitting, submit, usernameCheck };
 }

@@ -1,7 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, Switch, Text, TextInput, View } from 'react-native';
 
+import { FOOTER_OFFSET, FormFooter } from '@/components/ui/FormFooter';
+import { FormScroll } from '@/components/ui/FormScroll';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
@@ -49,8 +51,8 @@ export function ProductFormScreen() {
 
     return (<SafeScreen edges={['top', 'bottom']}>
       {header}
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <View style={styles.flex}>
+        <FormScroll bottomOffset={FOOTER_OFFSET} contentContainerStyle={styles.scroll}>
           {!form.isEdit ? (<NoticeBanner tone="info" message="New products are reviewed by Hamads before they appear in the store."/>) : null}
           {form.product && !form.product.is_approved && form.product.rejection_reason ? (<NoticeBanner title="Not approved" message={`${form.product.rejection_reason}\nFix this and save to send it for review again.`}/>) : null}
           {form.isEdit && status ? (<View style={styles.statusRow}>
@@ -92,7 +94,6 @@ export function ProductFormScreen() {
                 </View>
               </View>)}
             <Text style={styles.hint}>{values.hasVariants ? 'Used for any variant without its own price. Set compare-at (crossed-out) prices on each variant below.' : 'Compare-at shows as a crossed-out original price.'}</Text>
-            <TextField label="Delivery fee" prefix="₦" placeholder="1000" keyboardType="decimal-pad" value={values.deliveryFee} onChangeText={setField('deliveryFee')} error={errors.deliveryFee} hint="Charged to the buyer for Hamads delivery. An order pays the highest fee among its items." editable={!busy}/>
             {!values.hasVariants ? (<TextField label="Quantity in stock" placeholder="0" keyboardType="number-pad" value={values.stock} onChangeText={setField('stock')} error={errors.stock} editable={!busy}/>) : null}
           </Card>
 
@@ -109,22 +110,12 @@ export function ProductFormScreen() {
             <TagInput tags={values.tags} onChange={setField('tags')} suggestions={form.suggestions} editable={!busy}/>
           </Card>
 
-          {form.isEdit ? (<Card>
-              <View style={styles.switchRow}>
-                <View style={styles.switchText}>
-                  <Text style={styles.cardTitle}>Show in store</Text>
-                  <Text style={styles.hint}>Turn off to hide this product without deleting it.</Text>
-                </View>
-                <Switch value={values.isActive} onValueChange={setField('isActive')} disabled={busy} trackColor={{ true: colors.primary, false: colors.border }} thumbColor={colors.surface}/>
-              </View>
-            </Card>) : null}
-
           <ErrorMessage message={form.submitError}/>
-        </ScrollView>
-        <View style={styles.footer}>
+        </FormScroll>
+        <FormFooter style={styles.footer}>
           <Button title={form.saveLabel} onPress={form.save} loading={form.saving && !form.saveLabel.startsWith('Uploading')} disabled={busy}/>
-        </View>
-      </KeyboardAvoidingView>
+        </FormFooter>
+      </View>
     </SafeScreen>);
 }
 

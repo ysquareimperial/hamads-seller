@@ -3,6 +3,7 @@ import { colors, radius, spacing, typography } from '@/theme';
 
 export const styles = StyleSheet.create(() => ({
     wrapper: { gap: 6 },
+    wrap: { gap: 6 },
     label: { ...typography.label, color: colors.textMuted },
     field: {
         minHeight: 48,

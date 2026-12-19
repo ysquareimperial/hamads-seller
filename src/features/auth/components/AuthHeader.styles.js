@@ -3,7 +3,9 @@ import { colors, radius, shadows, spacing, typography } from '@/theme';
 
 export const styles = StyleSheet.create(() => ({
     container: { gap: spacing.xs, marginBottom: spacing.lg },
-    logo: {
+    // logo files are 1200×250
+    brand: { width: 168, height: 35, marginBottom: spacing.lg },
+    icon: {
         width: 52,
         height: 52,
         borderRadius: radius.lg,

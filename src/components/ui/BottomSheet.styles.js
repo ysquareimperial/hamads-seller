@@ -11,8 +11,10 @@ export const styles = StyleSheet.create(() => ({
         borderTopRightRadius: radius.xl,
         paddingHorizontal: spacing.xl,
         paddingTop: spacing.sm,
-        gap: spacing.md,
     },
+    body: { flexGrow: 0 },
+    bodyContent: { gap: spacing.md, paddingTop: spacing.md },
+    fixedBody: { flexShrink: 1, gap: spacing.md, paddingTop: spacing.md },
     handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, marginBottom: spacing.sm },
     title: { ...typography.heading, color: colors.text },
 }));

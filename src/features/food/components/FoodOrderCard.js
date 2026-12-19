@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 
+import { PulseIcon } from '@/components/ui/PulseIcon';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { colors } from '@/theme';
 import { formatNaira, shortId } from '@/utils/format';
@@ -20,6 +21,10 @@ export function FoodOrderCard({ order, onPress }) {
       </View>
       <Text style={styles.customer} numberOfLines={1}>{order.customer_name}</Text>
       <Text style={styles.items} numberOfLines={2}>{itemsSummary(order.items)}</Text>
+      {order.note ? (<View style={styles.note}>
+          <PulseIcon name="chatbubble-ellipses" size={16} color={colors.warning}/>
+          <Text style={styles.noteText} numberOfLines={1}>{order.note}</Text>
+        </View>) : null}
       {plannedLabel(order) ? (<View style={styles.planned}>
           <Ionicons name="calendar-outline" size={14} color={colors.primary}/>
           <Text style={styles.plannedText}>{plannedLabel(order)}</Text>

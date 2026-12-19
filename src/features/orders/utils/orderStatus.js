@@ -1,3 +1,5 @@
+import { isPickupStage, stageStatus } from '@/features/handover/handoverStatus';
+
 export const ORDER_FILTERS = [
     { value: null, label: 'All' },
     { value: 'awaiting_fulfillment', label: 'To fulfil' },
@@ -26,3 +28,13 @@ export const ORDER_STEPS = [
 export const stepIndex = (status) => ORDER_STEPS.findIndex((s) => s.status === status);
 
 export const canCancel = (status) => status === 'awaiting_fulfillment' || status === 'processing';
+
+/**
+ * One badge per order: the backend's `stage` for Hamads-delivered orders (Shipped / Delivered win
+ * over the pickup step), the plain status otherwise. -> { text, tone? }
+ */
+export function orderBadge(order) {
+    const stage = order?.stage;
+    if (stage && isPickupStage(stage) && !(stage === 'cancelled' && order.status !== 'cancelled')) return stageStatus(stage);
+    return { text: ORDER_STATUS_TEXT[order?.status] ?? undefined, tone: undefined };
+}

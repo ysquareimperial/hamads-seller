@@ -17,6 +17,13 @@ export const notificationsService = {
         const { data } = await apiClient.post(N.read(id));
         return data.unread_count ?? 0;
     },
+    async remove(id) {
+        await apiClient.delete(N.item(id));
+    },
+    /** Clears every notification, or only the read ones. */
+    async clear({ readOnly = false } = {}) {
+        await apiClient.delete(N.list, { params: readOnly ? { read_only: true } : undefined });
+    },
     async markAllRead() {
         const { data } = await apiClient.post(N.readAll);
         return data.unread_count ?? 0;

@@ -21,4 +21,3 @@ export const accountStatus = (s) => {
 /** Wallet entries: credits add money, debits take it away. */
 export const isCredit = (entry) => /credit|in/i.test(entry.direction ?? '');
 
-export const SQUAD_OK = ['ok', 'verified', 'passed', 'success', 'enabled'];

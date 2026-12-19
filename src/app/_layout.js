@@ -1,9 +1,12 @@
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import * as SystemUI from 'expo-system-ui';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { usePushNotifications } from '@/features/notifications/usePushNotifications';
+import { useOrderSocket } from '@/features/orders/useOrderSocket';
 import { useAuthStore } from '@/store/authStore';
 import { colors } from '@/theme';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
@@ -11,9 +14,11 @@ import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-    return (<ThemeProvider>
-      <AppShell />
-    </ThemeProvider>);
+    return (<KeyboardProvider>
+      <ThemeProvider>
+        <AppShell />
+      </ThemeProvider>
+    </KeyboardProvider>);
 }
 
 function AppShell() {
@@ -21,6 +26,7 @@ function AppShell() {
     const status = useAuthStore((s) => s.status);
     const restoreSession = useAuthStore((s) => s.restoreSession);
     usePushNotifications();
+    useOrderSocket();
 
     useEffect(() => {
         void restoreSession();
@@ -29,6 +35,11 @@ function AppShell() {
     useEffect(() => {
         if (status !== 'loading') void SplashScreen.hideAsync();
     }, [status]);
+
+    // The native window behind the app is white by default; match the theme so no white strip shows.
+    useEffect(() => {
+        void SystemUI.setBackgroundColorAsync(colors.background);
+    }, [scheme]);
 
     if (status === 'loading') return null;
 

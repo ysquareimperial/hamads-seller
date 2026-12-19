@@ -2,14 +2,14 @@
 export function productStatus(product) {
     if (!product.is_active) return { key: 'inactive', label: 'Hidden', tone: 'neutral' };
     if (!product.is_approved && product.rejection_reason) return { key: 'rejected', label: 'Rejected', tone: 'danger' };
-    if (!product.is_approved) return { key: 'pending', label: 'In review', tone: 'warning' };
+    if (!product.is_approved) return { key: 'pending', label: 'Waiting for approval', tone: 'warning' };
     return { key: 'approved', label: 'Live', tone: 'success' };
 }
 
 export const PRODUCT_FILTERS = [
     { value: 'all', label: 'All', params: {} },
     { value: 'live', label: 'Live', params: { is_active: true, is_approved: true } },
-    { value: 'review', label: 'In review', params: { is_approved: false } },
+    { value: 'review', label: 'Awaiting approval', params: { is_approved: false } },
     { value: 'hidden', label: 'Hidden', params: { is_active: false } },
 ];
 

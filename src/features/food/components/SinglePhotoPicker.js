@@ -17,11 +17,12 @@ export function SinglePhotoPicker({ value, onChange, label = 'PHOTO', hint, disa
                 return;
             }
         }
-        const options = { mediaTypes: ['images'], allowsEditing: true, aspect, quality: 0.8 };
+        // full quality here: the photo is compressed once, before upload
+        const options = { mediaTypes: ['images'], allowsEditing: true, aspect, quality: 1 };
         const result = fromCamera ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
         if (!result.canceled) {
             const asset = result.assets[0];
-            onChange({ uri: asset.uri, mimeType: asset.mimeType, kind: 'new' });
+            onChange({ uri: asset.uri, mimeType: asset.mimeType, width: asset.width, height: asset.height, kind: 'new' });
         }
     };
 
@@ -30,9 +31,10 @@ export function SinglePhotoPicker({ value, onChange, label = 'PHOTO', hint, disa
             { text: 'Take photo', onPress: () => void pick(true) },
             { text: 'Choose from library', onPress: () => void pick(false) },
         ];
+        // Android shows at most 3 buttons: with a photo, Remove replaces Cancel (tap outside to cancel).
         if (value) actions.push({ text: 'Remove photo', style: 'destructive', onPress: () => onChange(null) });
-        actions.push({ text: 'Cancel', style: 'cancel' });
-        Alert.alert('Photo', undefined, actions);
+        else actions.push({ text: 'Cancel', style: 'cancel' });
+        Alert.alert('Photo', undefined, actions, { cancelable: true });
     };
 
     return (<View style={styles.wrapper}>

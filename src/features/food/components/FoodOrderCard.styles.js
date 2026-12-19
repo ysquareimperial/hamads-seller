@@ -32,4 +32,6 @@ export const styles = StyleSheet.create(() => ({
     fulfilText: { fontSize: 12, fontWeight: '700', color: colors.primary },
     time: { flex: 1, ...typography.caption, color: colors.textMuted },
     total: { ...typography.price, color: colors.text },
+    note: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    noteText: { ...typography.caption, flex: 1, color: colors.warning, fontWeight: '600' },
 }));

@@ -55,6 +55,21 @@ export const foodVendorService = {
         return uploadSingleImage(image, async (content_type) => (await apiClient.post(F.itemImageUploadUrl, { content_type })).data);
     },
 
+    /** The questions customers answer for a dish: [{ id, name, required, min_select, max_select, choices: [{ id, name, price_delta, is_available }] }]. */
+    async itemOptions(id) {
+        const { data } = await apiClient.get(F.itemOptions(id));
+        return data;
+    },
+    /** Replaces all option groups. Send ids to keep groups/choices; leave one out to remove it; [] removes all. */
+    async saveItemOptions(id, groups) {
+        const { data } = await apiClient.put(F.itemOptions(id), { groups });
+        return data;
+    },
+    /** Quick switch for one choice ("chicken is finished"). Returns all groups. */
+    async setChoiceAvailability(id, choiceId, is_available) {
+        const { data } = await apiClient.put(F.choiceAvailability(id, choiceId), { is_available });
+        return data;
+    },
     /** Dish schedule: { availability_mode, weekdays, preorder_quantity, sameday_quantity, dates, + upcoming day rows with *_sold }. */
     async itemSchedule(id) {
         const { data } = await apiClient.get(F.itemSchedule(id));

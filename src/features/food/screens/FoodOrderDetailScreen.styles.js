@@ -25,6 +25,7 @@ export const styles = StyleSheet.create(() => ({
     qty: { ...typography.section, color: colors.primary, minWidth: 32 },
     itemText: { flex: 1, gap: 2 },
     itemName: { ...typography.bodyStrong, color: colors.text },
+    itemOptions: { ...typography.caption, color: colors.text },
     itemMeta: { ...typography.caption, color: colors.textMuted },
     itemTotal: { ...typography.bodyStrong, color: colors.text },
     subtotalLabel: { flex: 1, ...typography.bodyStrong, color: colors.textMuted },

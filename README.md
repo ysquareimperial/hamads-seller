@@ -1,6 +1,6 @@
 # Hamads Seller
 
-Seller app for the Hamads marketplace. Expo SDK 57 · Expo Router · JavaScript · Axios · Zustand · SecureStore.
+Seller app for the Hamads marketplace. Expo SDK 58 · Expo Router · JavaScript · Axios · Zustand · SecureStore.
 Same theme, API client and UI kit as the customer app (`hamads`), so both stay visually identical.
 
 ## Run
@@ -10,7 +10,7 @@ npm install
 npx expo start
 ```
 
-`.env` already points at `https://hamads.onrender.com` (`EXPO_PUBLIC_API_URL`). Works in Expo Go.
+`.env` already points at `https://hamads.onrender.com` (`EXPO_PUBLIC_API_URL`). Pushes and the keyboard handling need a development build (`eas build --profile development`), not Expo Go.
 Lint: `npm run lint`.
 
 ## Two businesses, one login
@@ -116,6 +116,18 @@ E. **Removing an item photo** sends `image_key: null`.
 9. **Money** – payments amounts are minor units (kobo) and shown in Naira. Wallet entries with `direction` containing "credit"/"in" show as money in.
 10. **Withdraw** – only works when the backend runs payouts in manual mode; otherwise the server's message is shown.
 11. **Onboarding steps** – step keys are matched loosely to screens (bank, username, food shop, menu, product, profile). Unknown steps show but aren't tappable.
-#   h a m a d s - s e l l e r 
- 
- 
+
+## Push notifications
+
+- `src/features/notifications/push.js` asks permission, gets the Expo push token and saves it with `POST /notifications/devices` after every login; logout removes it.
+- **Account → Push notifications** shows whether it worked and, if not, the exact error (permission, token, or server). *Share token* lets you test at expo.dev/notifications.
+- Android needs `google-services.json` (Firebase app `shop.hamads.seller`, project `hamads-52619`) in `app.json` → `android.googleServicesFile`, **and** an FCM V1 service-account key **from the same Firebase project** uploaded with `eas credentials` → Android → `shop.hamads.seller` → Google Service Account Key for Push Notifications (FCM V1). Rebuild after changing either.
+
+## Keyboard
+
+`react-native-keyboard-controller` (`KeyboardProvider` in `src/app/_layout.js`). Screens with inputs use `FormScroll` (scrolls the focused field above the keyboard); bottom Save bars use `FormFooter` (rides on the keyboard); `BottomSheet` rises above the keyboard and scrolls when tall.
+
+## Shop location map
+
+Food shop sign-up and Shop settings pin the pickup point on a map (`src/features/location`), limited to Kano State (camera bounds + the address lookup must say Kano). Fills `latitude`/`longitude`, and the address/LGA when empty.
+- iOS uses Apple Maps (no key). Android uses Google Maps: works in Expo Go; for builds put a Maps SDK for Android key in `GOOGLE_MAPS_ANDROID_API_KEY` (`.env` locally, EAS environment variable for `eas build`). `app.config.js` passes it to the `react-native-maps` plugin.

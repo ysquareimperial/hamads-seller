@@ -37,7 +37,7 @@ export function RegisterPhoneScreen() {
 
     return (<ScreenContainer>
       {otp.stage === 'enter' ? (<>
-          <AuthHeader title="Start selling" subtitle="Create your seller account first. You'll choose Online Store or Food Shop at the end."/>
+          <AuthHeader logo title="Start selling" subtitle="Create your seller account first. You'll choose Online Store or Food Shop at the end."/>
           <AuthTabs active="signup"/>
         </>) : (<>
           <StepIndicator step={1}/>

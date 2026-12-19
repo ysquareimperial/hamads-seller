@@ -15,5 +15,5 @@ export const styles = StyleSheet.create(() => ({
     body: { ...typography.caption, color: colors.textMuted },
     time: { ...typography.caption, fontSize: 12, color: colors.textMuted, marginTop: 2 },
     dot: { width: 8, height: 8, borderRadius: 4, marginTop: 6, backgroundColor: colors.primary },
-    readAll: { ...typography.bodyStrong, fontSize: 14, color: colors.primary },
+    tip: { ...typography.caption, color: colors.textMuted, textAlign: 'center' },
 }));

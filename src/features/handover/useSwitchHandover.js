@@ -7,9 +7,10 @@ import { getErrorMessage } from '@/utils/getErrorMessage';
 import { handoverService } from './handoverService';
 import { HANDOVER, PICKUP_FEE_RULE } from './handoverStatus';
 
-/** Confirm-then-switch for one order's handover. Calls onUpdated(job) on success. */
+/** Switch handover (with confirm) and mark ready for pickup. Calls onUpdated(job) on success. */
 export function useSwitchHandover(onUpdated) {
     const [switchingId, setSwitchingId] = useState(null);
+    const [readyingId, setReadyingId] = useState(null);
     const bumpOrders = useRefreshStore((s) => s.bumpOrders);
 
     const run = async (job, method) => {
@@ -37,5 +38,20 @@ export function useSwitchHandover(onUpdated) {
         ]);
     };
 
-    return { switchTo, switchingId };
+    const markReady = async (job) => {
+        setReadyingId(job.id);
+        try {
+            const updated = await handoverService.markReady(job.id);
+            onUpdated(updated);
+            bumpOrders();
+        }
+        catch (e) {
+            Alert.alert("Couldn't mark it ready", getErrorMessage(e));
+        }
+        finally {
+            setReadyingId(null);
+        }
+    };
+
+    return { switchTo, switchingId, markReady, readyingId };
 }

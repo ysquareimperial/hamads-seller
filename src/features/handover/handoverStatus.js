@@ -3,24 +3,35 @@ export const HANDOVER = {
     seller_dropoff: { label: 'You drop off', icon: 'walk', short: 'You bring it to the warehouse' },
 };
 
-const STATUS = {
+// One status per card: the backend's `stage` (shipped/delivered win over the pickup step).
+const STAGE = {
     awaiting_seller: { text: 'Choose handover', tone: 'warning' },
-    awaiting_rider: { text: 'Finding a rider', tone: 'warning' },
+    awaiting_ready: { text: 'Get it ready', tone: 'warning' },
+    awaiting_rider: { text: 'Waiting for rider', tone: 'neutral' },
     rider_assigned: { text: 'Rider coming', tone: 'primary' },
-    collected: { text: 'Collected', tone: 'success' },
-    dropoff_expected: { text: 'Drop it off', tone: 'warning' },
-    at_warehouse: { text: 'At warehouse', tone: 'success' },
+    collected: { text: 'With rider', tone: 'primary' },
+    dropoff_expected: { text: 'Bring to warehouse', tone: 'warning' },
+    at_warehouse: { text: 'At warehouse', tone: 'primary' },
+    shipped: { text: 'Shipped', tone: 'primary' },
+    delivered: { text: 'Delivered', tone: 'success' },
     cancelled: { text: 'Cancelled', tone: 'danger' },
 };
-export const jobStatus = (s) => STATUS[s] ?? { text: String(s ?? '').replace(/_/g, ' '), tone: 'neutral' };
+export const stageOf = (x) => x?.stage ?? x?.status;
+export const isPickupStage = (stage) => stage in STAGE;
+export const stageStatus = (stage) => STAGE[stage] ?? { text: String(stage ?? '').replace(/_/g, ' '), tone: 'neutral' };
+/** Badge for a pickup job, by its stage. */
+export const jobStatus = (job) => stageStatus(stageOf(job));
 
 export const PICKUP_FILTERS = [
     { value: null, label: 'All' },
+    { value: 'awaiting_ready', label: 'Mark ready' },
     { value: 'dropoff_expected', label: 'To drop off' },
     { value: 'awaiting_rider', label: 'Finding rider' },
     { value: 'rider_assigned', label: 'Rider coming' },
     { value: 'collected', label: 'Collected' },
     { value: 'at_warehouse', label: 'At warehouse' },
+    { value: 'shipped', label: 'Shipped' },
+    { value: 'delivered', label: 'Delivered' },
     { value: 'cancelled', label: 'Cancelled' },
 ];
 
@@ -29,21 +40,27 @@ export const canSwitch = (job) => ['awaiting_seller', 'awaiting_rider', 'dropoff
 
 /** What the seller should do now, in one line. */
 export function jobInstruction(job) {
-    switch (job.status) {
+    switch (stageOf(job)) {
+        case 'awaiting_ready':
+            return 'Get the order ready, then tap Ready for pickup so we send a rider.';
+        case 'shipped':
+            return 'Shipped: on its way to the customer.';
+        case 'delivered':
+            return 'Delivered. Your earnings are released after the hold period.';
         case 'awaiting_seller':
-            return 'Choose how this order reaches the Hamads warehouse.';
+            return 'Choose how to get it to Hamads: rider pickup or drop-off at the warehouse.';
         case 'awaiting_rider':
-            return "We're finding a rider to collect this order. Keep it packed and ready.";
+            return 'Waiting for a Hamads rider. Nothing to do for now.';
         case 'rider_assigned':
-            return job.rider_name ? `${job.rider_name} is coming to collect this order. Have it packed.` : 'A rider is coming to collect this order. Have it packed.';
+            return job.rider_name ? `${job.rider_name} is coming to collect. Hand the parcel to the rider.` : 'A rider is coming to collect. Hand the parcel to the rider.';
         case 'collected':
-            return 'The rider has collected this order. It is on its way to the warehouse.';
+            return 'The rider has it, on the way to the warehouse.';
         case 'dropoff_expected':
             return job.warehouse_address ? `Bring this order to ${job.warehouse_name ?? 'the warehouse'}: ${job.warehouse_address}.` : 'Bring this order to the Hamads warehouse.';
         case 'at_warehouse':
-            return 'Received at the warehouse. Hamads delivers it to the customer.';
+            return 'Received at the warehouse. Hamads packs and ships it.';
         case 'cancelled':
-            return job.note ? `Cancelled: ${job.note}` : 'This handover was cancelled.';
+            return job.note ? `Cancelled: ${job.note}` : 'Cancelled. The customer is refunded.';
         default:
             return null;
     }

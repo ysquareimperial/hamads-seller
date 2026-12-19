@@ -5,15 +5,14 @@ export const BUSINESS = {
         name: 'Online Store',
         short: 'Store',
         icon: 'storefront',
-        tagline: 'Fashion, electronics, home goods & more — shipped to customers.',
-        signupHint: 'Products that keep: clothes, gadgets, beauty, home.',
+        // Subtitle wherever the business is offered or set up (sign-up, hub, setup screens).
+        tagline: 'Fashion, electronics, home goods & more. Shipped to customers.',
     },
     food: {
         key: 'food',
         name: 'Food Shop',
         short: 'Food Shop',
         icon: 'restaurant',
-        tagline: 'Meals, drinks & fresh groceries — delivered fast or picked up.',
-        signupHint: 'Perishables: cooked food, drinks, snacks, fresh produce.',
+        tagline: 'Perishables: cooked food, drinks, snacks, fresh produce.',
     },
 };

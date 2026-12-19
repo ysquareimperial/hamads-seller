@@ -45,7 +45,7 @@ export function HandoverSettingsScreen() {
     return (<SafeScreen edges={['top', 'bottom']}>
       <ScreenHeader title="Order handover"/>
       {loading && !data ? (<LoadingView />) : error && !data ? (<ErrorState message={error} onRetry={() => reload()}/>) : (<ScrollView contentContainerStyle={styles.scroll}>
-          <Text style={styles.intro}>Hamads delivers every order to your customers. How should your paid orders get to our warehouse?</Text>
+          <Text style={styles.intro}>How should your paid orders get to our warehouse?</Text>
           <View style={styles.options} accessibilityRole="radiogroup">
             {OPTIONS.map((o) => {
                 const selected = data.default_handover === o.value;

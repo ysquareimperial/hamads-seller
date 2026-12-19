@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { FOOTER_OFFSET, FormFooter } from '@/components/ui/FormFooter';
+import { FormScroll } from '@/components/ui/FormScroll';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
@@ -62,8 +64,8 @@ export function StoreSetupScreen() {
 
     return (<SafeScreen edges={['top', 'bottom']}>
       <ScreenHeader title={`Open your ${BUSINESS.store.name}`}/>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <View style={styles.flex}>
+        <FormScroll bottomOffset={FOOTER_OFFSET} contentContainerStyle={styles.scroll} >
           <Card>
             <View style={styles.introTop}>
               <View style={styles.introIcon}>
@@ -83,10 +85,10 @@ export function StoreSetupScreen() {
             <Text style={styles.hint}>These are your seller profile details and also show on your account.</Text>
           </Card>
           <ErrorMessage message={submitError}/>
-        </ScrollView>
-        <View style={styles.footer}>
+        </FormScroll>
+        <FormFooter style={styles.footer}>
           <Button title="Open my store" onPress={open} loading={saving}/>
-        </View>
-      </KeyboardAvoidingView>
+        </FormFooter>
+      </View>
     </SafeScreen>);
 }

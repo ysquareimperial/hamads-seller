@@ -28,8 +28,8 @@ export async function loadDashboard() {
         orders: { toFulfil, total: recent.total ?? 0 },
         // Handover to the Hamads warehouse (sellers never deliver to buyers).
         handover: jobs ? {
-            toDropOff: jobs.items.filter((j) => j.status === 'dropoff_expected').length,
-            riderComing: jobs.items.filter((j) => j.status === 'awaiting_rider' || j.status === 'rider_assigned').length,
+            toDropOff: jobs.items.filter((j) => (j.stage ?? j.status) === 'dropoff_expected').length,
+            toReady: jobs.items.filter((j) => j.can_mark_ready).length,
         } : null,
         recent: recent.items ?? [],
         products: countOf(products),

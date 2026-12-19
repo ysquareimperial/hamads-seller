@@ -31,4 +31,6 @@ export const styles = StyleSheet.create(() => ({
     meta: { ...typography.caption, color: colors.textMuted },
     metaDanger: { color: colors.danger, fontWeight: '600' },
     rejected: { ...typography.caption, color: colors.danger },
+    toggle: { alignSelf: 'flex-start', alignItems: 'flex-end', gap: 4, minWidth: 56 },
+    toggleText: { ...typography.caption, fontSize: 11, color: colors.textMuted, textAlign: 'right' },
 }));

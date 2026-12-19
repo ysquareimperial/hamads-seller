@@ -91,3 +91,34 @@ export function planWindow(w) {
         items: w.items ?? [],
     };
 }
+
+// ---- Dish schedule form (used by the item form and the schedule screen) ----
+
+/** The next 14 days, for "Set dates". */
+export const NEXT_DAYS = Array.from({ length: 14 }, (_, i) => isoDay(i + 1));
+
+/** Server schedule (or a FoodItemOut, which carries the same fields minus dates) -> form values. */
+export const scheduleForm = (s) => ({
+    mode: s?.availability_mode ?? 'every_day',
+    weekdays: s?.weekdays ?? [],
+    pre: qtyText(s?.preorder_quantity),
+    same: qtyText(s?.sameday_quantity),
+    dates: Object.fromEntries((s?.dates ?? []).map((d) => [d.day ?? d.date, qtyText(d.preorder_quantity)])),
+});
+
+export const validateScheduleForm = (v) => {
+    if (v.mode === 'weekdays' && !v.weekdays.length) return 'Pick at least one day of the week it’s sold.';
+    if (v.mode === 'dates' && !Object.keys(v.dates).length) return 'Pick at least one date it’s sold.';
+    return null;
+};
+
+export const schedulePayload = (v) => ({
+    availability_mode: v.mode,
+    weekdays: v.mode === 'weekdays' ? v.weekdays : [],
+    preorder_quantity: qtyOrNull(v.pre),
+    sameday_quantity: qtyOrNull(v.same),
+    dates: v.mode === 'dates' ? Object.entries(v.dates).sort().map(([day, q]) => ({ day, preorder_quantity: qtyOrNull(q) })) : [],
+});
+
+/** True when the form is the default (every day, no limits), so a new dish needn't send it. */
+export const isDefaultSchedule = (v) => v.mode === 'every_day' && !v.pre && !v.same;

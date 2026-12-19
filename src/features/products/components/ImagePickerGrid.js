@@ -10,7 +10,7 @@ import { colors } from '@/theme';
 import { styles } from './ImagePickerGrid.styles';
 
 let localId = 0;
-const toImage = (asset) => ({ id: `new-${++localId}`, uri: asset.uri, mimeType: asset.mimeType, kind: 'new' });
+const toImage = (asset) => ({ id: `new-${++localId}`, uri: asset.uri, mimeType: asset.mimeType, width: asset.width, height: asset.height, kind: 'new' });
 
 const move = (list, from, to) => {
     const next = [...list];
@@ -45,7 +45,9 @@ export function ImagePickerGrid({ images, onChange, error, disabled = false }) {
             mediaTypes: ['images'],
             allowsMultipleSelection: true,
             selectionLimit: remaining,
-            quality: 0.8,
+            orderedSelection: true,
+            // full quality here: photos are compressed once, before upload
+            quality: 1,
         });
         if (!result.canceled) update([...images, ...result.assets.slice(0, remaining).map(toImage)]);
     };
@@ -56,8 +58,23 @@ export function ImagePickerGrid({ images, onChange, error, disabled = false }) {
             Alert.alert('Camera access needed', 'Allow camera access in Settings to take product photos.');
             return;
         }
-        const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8 });
-        if (!result.canceled) update([...images, toImage(result.assets[0])]);
+        // Keep shooting until the seller is done or the 10 slots are full.
+        let list = images;
+        for (;;) {
+            const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 1 });
+            if (result.canceled) break;
+            list = [...list, toImage(result.assets[0])];
+            update(list);
+            const left = MAX_PRODUCT_IMAGES - list.length;
+            if (left <= 0) break;
+            const again = await new Promise((resolve) => {
+                Alert.alert('Photo added', `${list.length} of ${MAX_PRODUCT_IMAGES}. Take another?`, [
+                    { text: 'Done', style: 'cancel', onPress: () => resolve(false) },
+                    { text: 'Take another', onPress: () => resolve(true) },
+                ], { cancelable: true, onDismiss: () => resolve(false) });
+            });
+            if (!again) break;
+        }
     };
 
     const add = () => {
