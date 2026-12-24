@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { usePushNotifications } from '@/features/notifications/usePushNotifications';
+import { ShareSheetHost } from '@/features/share/ShareSheetHost';
 import { useOrderSocket } from '@/features/orders/useOrderSocket';
 import { useAuthStore } from '@/store/authStore';
 import { colors } from '@/theme';
@@ -47,5 +48,6 @@ function AppShell() {
     return (<>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'}/>
       <Stack key={scheme} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}/>
+      <ShareSheetHost key={`share-${scheme}`}/>
     </>);
 }

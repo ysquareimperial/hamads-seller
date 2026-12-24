@@ -15,6 +15,7 @@ import { PaymentsCard } from '@/features/payments/components/PaymentsCard';
 import { BUSINESS } from '@/features/business/businessConfig';
 import { StatTile } from '@/features/dashboard/StatTile';
 import { BellButton } from '@/features/notifications/BellButton';
+import { share, sharePayload } from '@/features/share/shareService';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { usePolling } from '@/hooks/usePolling';
 import { useBusinessStore } from '@/store/businessStore';
@@ -73,6 +74,7 @@ export function FoodDashboardScreen() {
           <Text style={styles.shop} numberOfLines={1}>{vendor.display_name}</Text>
         </View>
         <BellButton />
+        <IconButton icon="share-social-outline" accessibilityLabel="Share your shop" onPress={() => share(sharePayload.vendor(vendor))}/>
         <IconButton icon="settings-outline" accessibilityLabel="Shop settings" onPress={() => router.push('/food/settings')}/>
         <IconButton icon="swap-horizontal" accessibilityLabel="Switch business" onPress={() => router.dismissTo('/')}/>
       </View>

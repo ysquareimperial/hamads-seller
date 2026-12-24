@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, Switch, Text, View } from 'react-native';
 
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { colors } from '@/theme';
+import { share, sharePayload } from '@/features/share/shareService';
 import { formatNaira } from '@/utils/format';
 
 import { productStatus } from '../utils/productStatus';
@@ -38,6 +39,9 @@ export function ProductListItem({ product, onPress, onToggle, toggling = false }
       {onToggle ? (<View style={styles.toggle}>
           <Text style={styles.toggleText}>{product.is_active ? 'In store' : 'Hidden'}</Text>
           {toggling ? <ActivityIndicator size="small" color={colors.primary}/> : (<Switch accessibilityLabel={`Show ${product.name} in store`} value={!!product.is_active} onValueChange={(on) => onToggle(product, on)} trackColor={{ true: colors.primary, false: colors.border }} thumbColor={colors.surface}/>)}
+          <Pressable accessibilityRole="button" accessibilityLabel={`Share ${product.name}`} hitSlop={8} onPress={() => share(sharePayload.product(product))} style={styles.share}>
+            <Ionicons name="share-social-outline" size={18} color={colors.primary}/>
+          </Pressable>
         </View>) : (<Ionicons name="chevron-forward" size={18} color={colors.disabled}/>)}
     </Pressable>);
 }

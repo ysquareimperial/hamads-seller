@@ -1,12 +1,12 @@
 export const lightColors = {
-    primary: '#4F46E5',
-    primaryDark: '#4338CA',
-    primarySoft: '#EEF0FF',
+    primary: '#6D63FF', // Hamads brand colour
+    primaryDark: '#5248E0',
+    primarySoft: '#EFEEFF',
     primaryGradientEnd: '#7C3AED',
     background: '#F3F4FB',
     surface: '#FFFFFF',
     border: '#E3E5F0',
-    borderFocus: '#4F46E5',
+    borderFocus: '#6D63FF',
     text: '#0F1222',
     textMuted: '#6B7089',
     textOnPrimary: '#FFFFFF',
@@ -24,7 +24,7 @@ export const lightColors = {
 };
 
 export const darkColors = {
-    primary: '#6C63FF',
+    primary: '#6D63FF', // Hamads brand colour
     primaryDark: '#A5A0FF',
     primarySoft: '#25284A',
     primaryGradientEnd: '#9061F9',

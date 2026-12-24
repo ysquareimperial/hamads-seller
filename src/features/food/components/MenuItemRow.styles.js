@@ -27,4 +27,5 @@ export const styles = StyleSheet.create(() => ({
     name: { ...typography.bodyStrong, color: colors.text },
     price: { ...typography.price, color: colors.text },
     meta: { ...typography.caption, color: colors.textMuted },
+    actions: { alignItems: 'flex-end', gap: spacing.sm },
 }));

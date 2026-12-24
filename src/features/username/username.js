@@ -1,6 +1,5 @@
-import { Share } from 'react-native';
-
-import { STORE_URL, USERNAME_MAX } from '@/config';
+import { USERNAME_MAX } from '@/config';
+import { share, shareLinks, sharePayload } from '@/features/share/shareService';
 
 /** What the seller may type: lowercase letters, numbers, dot, underscore, hyphen. The server has the final say. */
 export const cleanUsername = (text) => text.toLowerCase().replace(/\s+/g, '').replace(/[^a-z0-9._-]/g, '').slice(0, USERNAME_MAX);
@@ -8,14 +7,12 @@ export const cleanUsername = (text) => text.toLowerCase().replace(/\s+/g, '').re
 /** "Mama Amina's Kitchen" -> "mamaaminaskitchen" */
 export const suggestUsername = (name) => cleanUsername(name.replace(/[^A-Za-z0-9]/g, ''));
 
-/** Full public link when the web domain is configured, else null. */
-export const storeLink = (username) => (STORE_URL && username ? `${STORE_URL}/${username}` : null);
+/** The seller's public page: hamads.shop/s/<username> (the link the buyer app shares). */
+export const storeLink = (username) => (username ? shareLinks.store(username) : null);
 
 export const storeLinkLabel = (username) => storeLink(username)?.replace(/^https?:\/\//, '') ?? `@${username}`;
 
+/** Opens the share sheet with the seller's card (and their food shop card, if any). */
 export function shareStore(username, name) {
-    const link = storeLink(username);
-    return Share.share({
-        message: link ? `Shop with ${name} on Hamads: ${link}` : `Find ${name} on Hamads: @${username}`,
-    }).catch(() => { });
+    if (username) share(sharePayload.store(username, name));
 }

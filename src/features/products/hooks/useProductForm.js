@@ -23,6 +23,7 @@ const EMPTY = {
     tags: [],
     isActive: true,
     images: [],
+    video: null,
     hasVariants: false,
     options: [{ name: '', values: [] }],
     rowsByKey: {},
@@ -55,6 +56,7 @@ const fromProduct = (product, detail) => {
     tags: detail?.tag_names ?? [],
     isActive: product?.is_active ?? true,
     images: (detail?.image_urls ?? product?.image_urls ?? []).map((uri, i) => ({ id: `existing-${i}`, uri, kind: 'existing' })),
+    video: detail?.video_url ? { uri: detail.video_url, kind: 'existing' } : null,
     };
 };
 
@@ -187,6 +189,29 @@ export function useProductForm(productId) {
         return values.images.map((img) => (img.kind === 'new' ? keys[k++] : keyFromImageUrl(img.uri)));
     };
 
+    /** The new video's key, uploaded once (a retry after a later failure reuses it). */
+    const videoKey = useRef({ uri: null, key: null });
+    // { sent, total, rate, eta } while the video uploads, for the progress bar.
+    const [videoUpload, setVideoUpload] = useState(null);
+    const cancelVideo = useRef(null);
+    const cancelVideoUpload = () => cancelVideo.current?.();
+    const uploadNewVideo = async () => {
+        if (videoKey.current.uri === values.video.uri) return videoKey.current.key;
+        setProgress({ done: 0, total: 1, phase: 'video' });
+        setVideoUpload({ sent: 0, total: values.video.bytes ?? 0, rate: 0, eta: null });
+        try {
+            const key = await productService.uploadVideo(values.video, setVideoUpload, (cancel) => {
+                cancelVideo.current = cancel;
+            });
+            videoKey.current = { uri: values.video.uri, key };
+            return key;
+        }
+        finally {
+            cancelVideo.current = null;
+            setVideoUpload(null);
+        }
+    };
+
     const createPayload = async () => ({
         name: values.name.trim(),
         description: values.description.trim() || null,
@@ -198,6 +223,7 @@ export function useProductForm(productId) {
             variants: rows.filter((r) => r.isActive).map(variantInput),
         } : { compare_at_price: values.compareAt || null, stock_quantity: Number(values.stock) }),
         image_keys: await buildImageKeys(),
+        ...(values.video?.kind === 'new' ? { video_key: await uploadNewVideo() } : {}),
         tag_names: values.tags,
         // Sellers never deliver: every product uses Hamads delivery; the server sets the delivery fee.
     });
@@ -237,6 +263,8 @@ export function useProductForm(productId) {
         if (!sameTags(values.tags, was.tags)) p.tag_names = values.tags;
         if (values.isActive !== was.isActive) p.is_active = values.isActive;
         if (!sameImages(values.images, was.images)) p.image_keys = await buildImageKeys();
+        // A new key replaces the video, null removes it; leaving it out keeps it.
+        if ((values.video?.uri ?? null) !== (was.video?.uri ?? null)) p.video_key = values.video ? await uploadNewVideo() : null;
         return p;
     };
 
@@ -302,7 +330,7 @@ export function useProductForm(productId) {
         brands: lookups.brands.map((b) => ({ value: b.id, label: b.name })).sort((a, b) => a.label.localeCompare(b.label)),
     }), [lookups]);
 
-    const saveLabel = progress ? (progress.phase === 'compress' ? 'Saving…' : `Uploading photos ${progress.done}/${progress.total}…`) : isEdit ? 'Save changes' : 'Submit for review';
+    const saveLabel = progress ? (progress.phase === 'video' ? (videoUpload?.total ? `Uploading video ${Math.round((videoUpload.sent / videoUpload.total) * 100)}%…` : 'Uploading video…') : progress.phase === 'compress' ? 'Saving…' : `Uploading photos ${progress.done}/${progress.total}…`) : isEdit ? 'Save changes' : 'Submit for review';
 
     return {
         isEdit,
@@ -321,6 +349,8 @@ export function useProductForm(productId) {
         variantsLocked,
         saving,
         saveLabel,
+        videoUpload,
+        cancelVideoUpload,
         save,
         deleting,
         confirmDelete,

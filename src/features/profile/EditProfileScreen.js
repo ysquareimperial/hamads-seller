@@ -1,9 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 
 import { uploadSingleImage } from '@/api/s3Upload';
 import { IMAGE_PRESETS } from '@/utils/compressImage';
@@ -24,6 +23,7 @@ import { MapPickerModal } from '@/features/location/MapPickerModal';
 import { useAuthStore } from '@/store/authStore';
 import { colors } from '@/theme';
 import { formatPhone, statusLabel } from '@/utils/format';
+import { pickSquarePhoto } from '@/utils/pickImage';
 import { getErrorMessage } from '@/utils/getErrorMessage';
 
 import { styles } from './EditProfileScreen.styles';
@@ -60,9 +60,17 @@ function EditProfileForm({ seller }) {
         if (errors[key]) setErrors((e) => ({ ...e, [key]: null }));
     };
 
-    const pickPhoto = async () => {
-        const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
-        if (!result.canceled) setPhoto({ uri: result.assets[0].uri, mimeType: result.assets[0].mimeType });
+    /** Square: the crop screen opens after picking or shooting. */
+    const pickPhoto = () => {
+        const pick = async (fromCamera) => {
+            const asset = await pickSquarePhoto(fromCamera);
+            if (asset) setPhoto(asset);
+        };
+        Alert.alert('Profile photo', undefined, [
+            { text: 'Take photo', onPress: () => void pick(true) },
+            { text: 'Choose from library', onPress: () => void pick(false) },
+            { text: 'Cancel', style: 'cancel' },
+        ], { cancelable: true });
     };
 
     const save = async () => {

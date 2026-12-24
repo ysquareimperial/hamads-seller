@@ -22,6 +22,8 @@ import { colors } from '@/theme';
 import { ImagePickerGrid } from '@/features/products/components/ImagePickerGrid';
 import { keyFromImageUrl } from '@/features/products/services/imageUpload';
 import { getErrorMessage } from '@/utils/getErrorMessage';
+import { VideoPicker } from '@/features/media/VideoPicker';
+import { share, sharePayload } from '@/features/share/shareService';
 
 import { OptionGroupsEditor } from '../components/OptionGroupsEditor';
 import { ScheduleFields } from '../components/ScheduleFields';
@@ -32,7 +34,7 @@ import { toForm, toPayload } from '../utils/dishOptions';
 import { isDefaultSchedule, schedulePayload, scheduleForm, validateScheduleForm } from '../utils/schedule';
 import { styles } from './MenuItemFormScreen.styles';
 
-const EMPTY = { name: '', description: '', category: null, price: '', prepMinutes: '', isAvailable: true, photos: [] };
+const EMPTY = { name: '', description: '', category: null, price: '', prepMinutes: '', isAvailable: true, photos: [], video: null };
 const samePhotos = (a, b) => a.length === b.length && a.every((img, i) => img.uri === b[i].uri);
 
 const fromItem = (item) => ({
@@ -43,6 +45,7 @@ const fromItem = (item) => ({
     prepMinutes: item.prep_minutes ? String(item.prep_minutes) : '',
     isAvailable: item.is_available,
     photos: (item.image_urls?.length ? item.image_urls : item.image_url ? [item.image_url] : []).map((uri, i) => ({ id: `existing-${i}`, uri, kind: 'existing' })),
+    video: item.video_url ? { uri: item.video_url, kind: 'existing' } : null,
 });
 
 const cleanMoney = (text) => {
@@ -130,6 +133,27 @@ export function MenuItemFormScreen() {
         return keys;
     };
 
+    /** The new video's key, uploaded once (a retry reuses it). */
+    const videoKey = useRef({ uri: null, key: null });
+    // { sent, total, rate, eta } while the video uploads, for the progress bar.
+    const [videoUpload, setVideoUpload] = useState(null);
+    const cancelVideo = useRef(null);
+    const uploadNewVideo = async () => {
+        if (videoKey.current.uri === values.video.uri) return videoKey.current.key;
+        setVideoUpload({ sent: 0, total: values.video.bytes ?? 0, rate: 0, eta: null });
+        try {
+            const key = await foodVendorService.uploadItemVideo(values.video, setVideoUpload, (cancel) => {
+                cancelVideo.current = cancel;
+            });
+            videoKey.current = { uri: values.video.uri, key };
+            return key;
+        }
+        finally {
+            cancelVideo.current = null;
+            setVideoUpload(null);
+        }
+    };
+
     const finish = (message) => {
         bumpFoodItems();
         router.back();
@@ -158,6 +182,7 @@ export function MenuItemFormScreen() {
                 let made = createdItem;
                 if (!made) {
                     const keys = await imageKeys();
+                    const video = values.video?.kind === 'new' ? await uploadNewVideo() : null;
                     made = await foodVendorService.createItem({
                         name: values.name.trim(),
                         description: values.description.trim() || null,
@@ -166,6 +191,7 @@ export function MenuItemFormScreen() {
                         prep_minutes: prep,
                         is_available: values.isAvailable,
                         ...(keys.length ? { image_keys: keys } : {}),
+                        ...(video ? { video_key: video } : {}),
                     });
                     setCreatedItem(made);
                     foodItemCache.put([made]);
@@ -189,6 +215,8 @@ export function MenuItemFormScreen() {
             if (values.prepMinutes !== was.prepMinutes) p.prep_minutes = prep;
             if (values.isAvailable !== was.isAvailable) p.is_available = values.isAvailable;
             if (!samePhotos(values.photos, was.photos)) p.image_keys = await imageKeys();
+            // A new key replaces the video, null removes it; leaving it out keeps it.
+            if ((values.video?.uri ?? null) !== (was.video?.uri ?? null)) p.video_key = values.video ? await uploadNewVideo() : null;
             if (Object.keys(p).length) saved = await foodVendorService.updateItem(itemId, p);
             step = 'options';
             if (optionsForm) {
@@ -260,7 +288,10 @@ export function MenuItemFormScreen() {
     const item = isEdit ? foodItemCache.get(id) : null;
     const groups = optionsForm ?? toForm(item?.option_groups ?? []);
     const scheduleValues = schedule ?? scheduleForm(scheduleData ?? item);
-    const header = (<ScreenHeader title={isEdit ? 'Edit item' : 'New menu item'} right={isEdit ? <IconButton icon="trash-outline" accessibilityLabel="Delete item" onPress={confirmDelete}/> : null}/>);
+    const header = (<ScreenHeader title={isEdit ? 'Edit item' : 'New menu item'} right={isEdit ? (<>
+          {item ? <IconButton icon="share-social-outline" accessibilityLabel="Share dish" onPress={() => share(sharePayload.dish(item, vendor?.display_name))}/> : null}
+          <IconButton icon="trash-outline" accessibilityLabel="Delete item" onPress={confirmDelete}/>
+        </>) : null}/>);
 
     if (loading || loadError) {
         return (<SafeScreen edges={['top', 'bottom']}>
@@ -276,6 +307,10 @@ export function MenuItemFormScreen() {
           <Card>
             <ImagePickerGrid images={values.photos} onChange={setField('photos')} disabled={busy}/>
             <Text style={styles.hint}>Up to 10 photos. The first is the cover. Clear, bright photos sell food best.</Text>
+          </Card>
+
+          <Card>
+            <VideoPicker value={values.video} onChange={setField('video')} upload={videoUpload} onCancelUpload={() => cancelVideo.current?.()} hint="Goes live straight away. A short clip of the dish being served works best." disabled={busy}/>
           </Card>
 
           <Card>

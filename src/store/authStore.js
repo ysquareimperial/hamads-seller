@@ -5,6 +5,8 @@ import { authService } from '@/features/auth/services/authService';
 import { tokenStorage } from '@/features/auth/services/tokenStorage';
 import { unregisterPush } from '@/features/notifications/push';
 
+import { useSupportStore } from './supportStore';
+
 export const useAuthStore = create((set, get) => ({
     status: 'loading', // loading | authenticated | signedOut
     seller: null, // GET /auth/seller/me
@@ -43,6 +45,8 @@ export const useAuthStore = create((set, get) => ({
 
     logout: async () => {
         const tokens = tokenStorage.get();
+        // Sign out of the support chat first, so the next person on this phone never sees it.
+        await useSupportStore.getState().logout();
         // Stop pushes to this phone while the token still works.
         if (tokens) await unregisterPush();
         try {
@@ -58,6 +62,7 @@ export const useAuthStore = create((set, get) => ({
 
 // If the refresh token is rejected, end the session locally.
 setSessionExpiredHandler(() => {
+    void useSupportStore.getState().logout();
     void tokenStorage.clear();
     useAuthStore.setState({ status: 'signedOut', seller: null });
 });

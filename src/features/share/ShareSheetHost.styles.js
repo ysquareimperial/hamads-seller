@@ -1,0 +1,37 @@
+import { StyleSheet } from '@/theme/themedStyleSheet';
+import { colors, radius, spacing, typography } from '@/theme';
+
+export const styles = StyleSheet.create(() => ({
+    root: { flex: 1, justifyContent: 'flex-end' },
+    dim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.overlay },
+    fill: { flex: 1 },
+    sheet: {
+        gap: spacing.lg,
+        paddingTop: spacing.md,
+        paddingBottom: spacing.xxxl,
+        backgroundColor: colors.surface,
+        borderTopLeftRadius: radius.xl,
+        borderTopRightRadius: radius.xl,
+        alignItems: 'stretch',
+    },
+    handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border },
+    text: { ...typography.body, color: colors.textMuted, textAlign: 'center', paddingHorizontal: spacing.xl },
+    pager: { flexGrow: 0 },
+    cardWrap: { borderRadius: radius.lg, overflow: 'hidden' },
+    loading: { alignItems: 'center', justifyContent: 'center' },
+    tabs: { flexDirection: 'row', alignSelf: 'center', backgroundColor: colors.border, borderRadius: 999, padding: 4 },
+    tab: { paddingHorizontal: 18, paddingVertical: 8, borderRadius: 999 },
+    tabOn: { backgroundColor: colors.text },
+    tabText: { ...typography.body, fontWeight: '700', color: colors.textMuted },
+    tabTextOn: { color: colors.background },
+    swatches: { flexDirection: 'row', justifyContent: 'center', gap: 16 },
+    swatch: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: colors.border },
+    swatchOn: { borderColor: colors.text },
+    tiles: { paddingHorizontal: spacing.lg, gap: 14 },
+    tile: { alignItems: 'center', gap: 6, width: 68 },
+    tileOff: { opacity: 0.4 },
+    tileIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+    tileText: { ...typography.caption, color: colors.text, textAlign: 'center' },
+    note: { ...typography.caption, color: colors.warning, textAlign: 'center', paddingHorizontal: spacing.xl },
+    hint: { ...typography.caption, color: colors.textMuted, textAlign: 'center', paddingHorizontal: spacing.xl },
+}));

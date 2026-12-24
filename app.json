@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hamads Seller",
     "slug": "hamads-seller",
-    "version": "1.0.1",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "hamadsseller",
@@ -52,7 +52,17 @@
         "expo-image-picker",
         {
           "photosPermission": "Hamads Seller needs your photos so you can add product images.",
-          "cameraPermission": "Hamads Seller needs the camera so you can take product photos."
+          "cameraPermission": "Hamads Seller needs the camera so you can take product photos and videos.",
+          "microphonePermission": "Hamads Seller needs the microphone to record sound with product videos."
+        }
+      ],
+      "react-native-compressor",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Hamads Seller needs your photos to save share cards.",
+          "savePhotosPermission": "Hamads Seller saves share cards to your photos.",
+          "isAccessMediaLocationEnabled": false
         }
       ],
       [
@@ -65,7 +75,7 @@
         "expo-notifications",
         {
           "icon": "./assets/images/android-icon-monochrome.png",
-          "color": "#6C63FF",
+          "color": "#6D63FF",
           "defaultChannel": "orders"
         }
       ]

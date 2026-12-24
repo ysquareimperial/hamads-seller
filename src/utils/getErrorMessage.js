@@ -21,3 +21,6 @@ export const getErrorMessage = (error) => {
     if (error.response.status >= 500) return 'The server had a problem. Please try again shortly.';
     return FALLBACK;
 };
+
+/** HTTP status of a failed request, if there was one. */
+export const statusOf = (error) => (isAxiosError(error) ? error.response?.status : undefined);

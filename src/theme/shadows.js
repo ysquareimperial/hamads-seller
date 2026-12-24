@@ -7,7 +7,7 @@ export const shadows = {
         elevation: 3,
     },
     button: {
-        shadowColor: '#4F46E5',
+        shadowColor: '#6D63FF',
         shadowOpacity: 0.3,
         shadowRadius: 10,
         shadowOffset: { width: 0, height: 4 },

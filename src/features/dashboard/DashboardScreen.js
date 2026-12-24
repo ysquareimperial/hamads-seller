@@ -19,6 +19,7 @@ import { colors } from '@/theme';
 
 import { BUSINESS } from '@/features/business/businessConfig';
 import { BellButton } from '@/features/notifications/BellButton';
+import { shareStore } from '@/features/username/username';
 
 import { loadDashboard } from './dashboardService';
 import { styles } from './DashboardScreen.styles';
@@ -55,6 +56,7 @@ export function DashboardScreen() {
           <Text style={styles.kind}>{BUSINESS.store.name}</Text>
         </View>
         <BellButton />
+        {seller?.username ? <IconButton icon="share-social-outline" accessibilityLabel="Share your store" onPress={() => shareStore(seller.username, seller.brand_name)}/> : null}
         <IconButton icon="swap-horizontal" accessibilityLabel="Switch business" onPress={() => router.dismissTo('/')}/>
       </View>
 

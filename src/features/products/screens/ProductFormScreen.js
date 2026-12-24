@@ -16,6 +16,8 @@ import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SelectField } from '@/components/ui/SelectField';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { TextField } from '@/components/ui/TextField';
+import { VideoPicker } from '@/features/media/VideoPicker';
+import { share, sharePayload } from '@/features/share/shareService';
 import { colors } from '@/theme';
 
 import { ImagePickerGrid } from '../components/ImagePickerGrid';
@@ -32,7 +34,10 @@ export function ProductFormScreen() {
     const { values, setField, errors } = form;
     const busy = form.saving || form.deleting;
 
-    const header = (<ScreenHeader title={form.isEdit ? 'Edit product' : 'New product'} right={form.isEdit ? (<IconButton icon="trash-outline" accessibilityLabel="Delete product" onPress={form.confirmDelete}/>) : null}/>);
+    const header = (<ScreenHeader title={form.isEdit ? 'Edit product' : 'New product'} right={form.isEdit ? (<>
+          {form.product ? <IconButton icon="share-social-outline" accessibilityLabel="Share product" onPress={() => share(sharePayload.product(form.product))}/> : null}
+          <IconButton icon="trash-outline" accessibilityLabel="Delete product" onPress={form.confirmDelete}/>
+        </>) : null}/>);
 
     if (form.loading) {
         return (<SafeScreen edges={['top', 'bottom']}>
@@ -62,6 +67,10 @@ export function ProductFormScreen() {
 
           <Card>
             <ImagePickerGrid images={values.images} onChange={setField('images')} error={errors.images} disabled={busy}/>
+          </Card>
+
+          <Card>
+            <VideoPicker value={values.video} onChange={setField('video')} upload={form.videoUpload} onCancelUpload={form.cancelVideoUpload} hint={form.isEdit ? 'Adding or changing the video sends the product for review again.' : 'Show it in use, from every side.'} disabled={busy}/>
           </Card>
 
           <Card>

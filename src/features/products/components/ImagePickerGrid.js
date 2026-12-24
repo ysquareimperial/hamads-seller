@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 
 import { MAX_PRODUCT_IMAGES } from '@/config';
 import { colors } from '@/theme';
+import { askAnother, pickSeveralPhotos, pickSquarePhoto } from '@/utils/pickImage';
 
 import { styles } from './ImagePickerGrid.styles';
 
@@ -40,50 +40,33 @@ export function ImagePickerGrid({ images, onChange, error, disabled = false }) {
         setSelected(nextSelected);
     };
 
-    const pickFromLibrary = async () => {
-        const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ['images'],
-            allowsMultipleSelection: true,
-            selectionLimit: remaining,
-            orderedSelection: true,
-            // full quality here: photos are compressed once, before upload
-            quality: 1,
-        });
-        if (!result.canceled) update([...images, ...result.assets.slice(0, remaining).map(toImage)]);
-    };
-
-    const takePhoto = async () => {
-        const permission = await ImagePicker.requestCameraPermissionsAsync();
-        if (!permission.granted) {
-            Alert.alert('Camera access needed', 'Allow camera access in Settings to take product photos.');
-            return;
-        }
-        // Keep shooting until the seller is done or the 10 slots are full.
+    /** Camera or one-by-one from the library: each photo opens the square crop. Repeats until done or full. */
+    const addOneByOne = async (fromCamera) => {
         let list = images;
         for (;;) {
-            const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 1 });
-            if (result.canceled) break;
-            list = [...list, toImage(result.assets[0])];
+            const asset = await pickSquarePhoto(fromCamera);
+            if (!asset) break;
+            list = [...list, toImage(asset)];
             update(list);
-            const left = MAX_PRODUCT_IMAGES - list.length;
-            if (left <= 0) break;
-            const again = await new Promise((resolve) => {
-                Alert.alert('Photo added', `${list.length} of ${MAX_PRODUCT_IMAGES}. Take another?`, [
-                    { text: 'Done', style: 'cancel', onPress: () => resolve(false) },
-                    { text: 'Take another', onPress: () => resolve(true) },
-                ], { cancelable: true, onDismiss: () => resolve(false) });
-            });
-            if (!again) break;
+            if (MAX_PRODUCT_IMAGES - list.length <= 0) break;
+            if (!(await askAnother(list.length, MAX_PRODUCT_IMAGES))) break;
         }
+    };
+
+    /** Many at once: no crop screen, each is centre-cropped to a square before upload. */
+    const addSeveral = async () => {
+        const assets = await pickSeveralPhotos(remaining);
+        if (assets.length) update([...images, ...assets.map(toImage)]);
     };
 
     const add = () => {
         setSelected(null);
-        Alert.alert('Add photos', undefined, [
-            { text: 'Take photo', onPress: () => void takePhoto() },
-            { text: 'Choose from library', onPress: () => void pickFromLibrary() },
-            { text: 'Cancel', style: 'cancel' },
-        ]);
+        // Android shows at most 3 buttons: tap outside to cancel.
+        Alert.alert('Add photos', 'Photos are square. Crop each one, or pick several and they are centred for you.', [
+            { text: 'Take photo', onPress: () => void addOneByOne(true) },
+            { text: 'Choose & crop', onPress: () => void addOneByOne(false) },
+            { text: 'Choose several', onPress: () => void addSeveral() },
+        ], { cancelable: true });
     };
 
     const tap = (index) => {

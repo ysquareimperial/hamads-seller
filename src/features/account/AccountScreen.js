@@ -9,6 +9,8 @@ import { SafeScreen } from '@/components/ui/SafeScreen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { BUSINESS } from '@/features/business/businessConfig';
+import { share, sharePayload } from '@/features/share/shareService';
+import { shareStore } from '@/features/username/username';
 import { useAuthStore } from '@/store/authStore';
 import { useBusinessStore } from '@/store/businessStore';
 import { colors } from '@/theme';
@@ -69,8 +71,10 @@ export function AccountScreen() {
               <MenuRow border icon="cube-outline" label="Handover" hint="Get paid orders to the Hamads warehouse" onPress={() => router.push('/store/pickups')}/>
             </>)}
           <MenuRow border icon="wallet-outline" label="Payments" hint="Wallet, bank account, payouts" onPress={() => router.push('/payments')}/>
+          {inFood && vendor ? (<MenuRow border icon="share-social-outline" label="Share your shop" hint="Picture card, link, WhatsApp, Instagram…" onPress={() => share(sharePayload.vendor(vendor))}/>) : seller?.username ? (<MenuRow border icon="share-social-outline" label="Share your store" hint="Picture card, link, WhatsApp, Instagram…" onPress={() => shareStore(seller.username, seller.brand_name)}/>) : null}
           <MenuRow border icon="eye-outline" label="Preview your public store" hint={seller?.username ? `@${seller.username}` : undefined} onPress={() => router.push('/store-preview')}/>
           <MenuRow border icon="swap-horizontal" label="All businesses" onPress={() => router.dismissTo('/')}/>
+          <MenuRow border icon="help-buoy-outline" label="Help & support" hint="Live chat, email, phone" onPress={() => router.push('/support')}/>
           <MenuRow border icon="cog-outline" label="Settings" hint={inFood ? 'Password, appearance' : 'Password, appearance, handover'} onPress={() => router.push('/settings')}/>
         </View>
 

@@ -1,4 +1,7 @@
 export const endpoints = {
+    chat: {
+        tawkHash: '/chat/tawk-hash',
+    },
     auth: {
         login: '/auth/seller/login',
         phoneRequestOtp: '/auth/seller/phone/request-otp',
@@ -58,6 +61,7 @@ export const endpoints = {
         variants: (id) => `/catalog/products/${id}/variants`,
         variant: (id, variantId) => `/catalog/products/${id}/variants/${variantId}`,
         presignedUpload: '/catalog/products/presigned-upload',
+        presignedVideo: '/catalog/products/presigned-video',
         categories: '/catalog/categories',
         brands: '/catalog/brands',
         tags: '/catalog/tags',
@@ -76,6 +80,7 @@ export const endpoints = {
         profile: '/food/vendor/profile',
         status: '/food/vendor/status',
         itemImageUploadUrl: '/food/vendor/items/image-upload-url',
+        itemVideoUploadUrl: '/food/vendor/items/video-upload-url',
         items: '/food/vendor/items',
         item: (id) => `/food/vendor/items/${id}`,
         itemAvailability: (id) => `/food/vendor/items/${id}/availability`,

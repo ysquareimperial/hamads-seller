@@ -2,17 +2,18 @@ import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 /**
- * Upload-size presets. maxEdge = longest side in px; targetBytes = aim for files at or under this.
- * 1600px is sharp on any phone screen full-width; ~350 KB loads fast on mobile data.
+ * Upload-size presets. Every photo is made square (centre crop if the seller didn't crop it).
+ * maxEdge = side in px; targetBytes = aim for files at or under this.
+ * 1080px square fills any phone screen; ~150 KB loads fast on mobile data.
  */
 export const IMAGE_PRESETS = {
-    product: { maxEdge: 1600, minEdge: 900, targetBytes: 350_000 },
-    food: { maxEdge: 1280, minEdge: 800, targetBytes: 250_000 },
-    avatar: { maxEdge: 512, minEdge: 320, targetBytes: 80_000 },
+    product: { maxEdge: 1080, minEdge: 720, targetBytes: 160_000 },
+    food: { maxEdge: 1080, minEdge: 720, targetBytes: 150_000 },
+    avatar: { maxEdge: 400, minEdge: 300, targetBytes: 45_000 },
 };
 
-const MAX_QUALITY = 0.82;
-const MIN_QUALITY = 0.5;
+const MAX_QUALITY = 0.78;
+const MIN_QUALITY = 0.45;
 const SEARCH_STEPS = 4;
 const DOWNSCALE = 0.8;
 
@@ -82,9 +83,10 @@ async function bestQuality(ref, targetBytes) {
 }
 
 /**
- * Makes a picked photo light enough for buyers to load fast:
+ * Makes a picked photo square and light enough for buyers to load fast:
+ * - crops to a centred square when it isn't one already,
  * - fixes orientation and strips EXIF (location etc.),
- * - scales the longest side down to the preset (never up),
+ * - scales the side down to the preset (never up),
  * - finds the best JPEG quality under the size target, shrinking further only if needed.
  * Small JPEGs that already fit are left alone. On any failure the original is returned,
  * so an upload is never blocked by compression.
@@ -95,21 +97,24 @@ export async function compressImage(image, preset = IMAGE_PRESETS.product) {
     const { maxEdge, minEdge, targetBytes } = preset;
     try {
         const originalBytes = sizeOf(image.uri);
-        const knownEdge = Math.max(image.width ?? 0, image.height ?? 0);
-        if (isJpeg(image) && originalBytes !== null && originalBytes <= targetBytes && knownEdge > 0 && knownEdge <= maxEdge) return image;
+        const knownSquare = !!image.width && image.width === image.height;
+        if (knownSquare && isJpeg(image) && originalBytes !== null && originalBytes <= targetBytes && image.width <= maxEdge) return image;
 
         const context = ImageManipulator.manipulate(image.uri);
         const source = await context.renderAsync();
         const { width, height } = source;
-        const longest = Math.max(width, height);
-        let edge = Math.min(maxEdge, longest);
+        const side = Math.min(width, height);
+        const square = width === height;
+        const crop = { originX: Math.floor((width - side) / 2), originY: Math.floor((height - side) / 2), width: side, height: side };
+        let edge = Math.min(maxEdge, side);
         let best = null;
 
         for (let pass = 0; pass < 3; pass += 1) {
             let ref = source;
-            if (edge < longest) {
+            if (!square || edge < side) {
                 context.reset();
-                context.resize(width >= height ? { width: Math.round(edge) } : { height: Math.round(edge) });
+                if (!square) context.crop(crop);
+                if (edge < side) context.resize({ width: Math.round(edge), height: Math.round(edge) });
                 ref = await context.renderAsync();
             }
             const { result, fits } = await bestQuality(ref, targetBytes);
@@ -123,7 +128,7 @@ export async function compressImage(image, preset = IMAGE_PRESETS.product) {
         context.release?.();
 
         // Keep the original if it was already smaller (e.g. a well-compressed small JPEG).
-        if (originalBytes !== null && isJpeg(image) && originalBytes <= best.bytes && longest <= maxEdge) {
+        if (square && originalBytes !== null && isJpeg(image) && originalBytes <= best.bytes && side <= maxEdge) {
             remove(best.uri);
             return image;
         }

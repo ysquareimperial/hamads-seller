@@ -1,29 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import * as ImagePicker from 'expo-image-picker';
 import { Alert, Pressable, Text, View } from 'react-native';
 
 import { colors } from '@/theme';
+import { pickSquarePhoto } from '@/utils/pickImage';
 
 import { styles } from './SinglePhotoPicker.styles';
 
 /** value: { uri, mimeType?, kind: 'existing' | 'new' } | null */
-export function SinglePhotoPicker({ value, onChange, label = 'PHOTO', hint, disabled = false, aspect = [4, 3] }) {
+/** Square photo: the crop screen opens after picking or shooting. */
+export function SinglePhotoPicker({ value, onChange, label = 'PHOTO', hint, disabled = false }) {
     const pick = async (fromCamera) => {
-        if (fromCamera) {
-            const permission = await ImagePicker.requestCameraPermissionsAsync();
-            if (!permission.granted) {
-                Alert.alert('Camera access needed', 'Allow camera access in Settings to take photos.');
-                return;
-            }
-        }
-        // full quality here: the photo is compressed once, before upload
-        const options = { mediaTypes: ['images'], allowsEditing: true, aspect, quality: 1 };
-        const result = fromCamera ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
-        if (!result.canceled) {
-            const asset = result.assets[0];
-            onChange({ uri: asset.uri, mimeType: asset.mimeType, width: asset.width, height: asset.height, kind: 'new' });
-        }
+        const asset = await pickSquarePhoto(fromCamera);
+        if (asset) onChange({ ...asset, kind: 'new' });
     };
 
     const open = () => {

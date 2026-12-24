@@ -1,6 +1,6 @@
 import { apiClient } from '@/api/client';
 import { endpoints } from '@/api/endpoints';
-import { uploadSingleImage } from '@/api/s3Upload';
+import { uploadSingleImage, uploadVideo } from '@/api/s3Upload';
 import { cleanParams } from '@/utils/format';
 
 const F = endpoints.food;
@@ -53,6 +53,10 @@ export const foodVendorService = {
     /** Uploads one picked image and resolves to its image_key. */
     uploadItemImage(image) {
         return uploadSingleImage(image, async (content_type) => (await apiClient.post(F.itemImageUploadUrl, { content_type })).data);
+    },
+    /** Uploads the dish video and resolves its key (send as video_key). */
+    uploadItemVideo(video, onProgress, onCancelReady) {
+        return uploadVideo(video, async (content_type) => (await apiClient.post(F.itemVideoUploadUrl, { content_type })).data, onProgress, onCancelReady);
     },
 
     /** The questions customers answer for a dish: [{ id, name, required, min_select, max_select, choices: [{ id, name, price_delta, is_available }] }]. */

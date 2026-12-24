@@ -1,5 +1,6 @@
 import { apiClient } from '@/api/client';
 import { endpoints } from '@/api/endpoints';
+import { uploadVideo } from '@/api/s3Upload';
 import { cleanParams } from '@/utils/format';
 
 export const productService = {
@@ -44,6 +45,10 @@ export const productService = {
     async update(id, payload) {
         const { data } = await apiClient.patch(endpoints.catalog.product(id), payload);
         return data;
+    },
+    /** Uploads the product video and resolves its key (send as video_key). */
+    uploadVideo(video, onProgress, onCancelReady) {
+        return uploadVideo(video, async (content_type) => (await apiClient.post(endpoints.catalog.presignedVideo, { content_type })).data, onProgress, onCancelReady);
     },
     async remove(id) {
         await apiClient.delete(endpoints.catalog.product(id));

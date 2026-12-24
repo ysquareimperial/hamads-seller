@@ -5,7 +5,7 @@ export const styles = StyleSheet.create(() => ({
     wrapper: { gap: 6 },
     label: { ...typography.label, color: colors.textMuted },
     box: {
-        aspectRatio: 4 / 3,
+        aspectRatio: 1,
         borderRadius: radius.lg,
         overflow: 'hidden',
         alignItems: 'center',
